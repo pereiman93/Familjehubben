@@ -16,6 +16,19 @@
       --accent: #2f5d50;
       --accent-hover: #24493f;
       --accent-soft: #eaf1ee;
+      --accent-border: #c7ddd5;
+      --cat-routine: #2f5d50;
+      --cat-routine-bg: #eaf1ee;
+      --cat-routine-bd: #c7ddd5;
+      --cat-task: #a84b31;
+      --cat-task-bg: #f8ece8;
+      --cat-task-bd: #e7c9bf;
+      --cat-project: #2b557a;
+      --cat-project-bg: #e9f1f8;
+      --cat-project-bd: #c6d7e3;
+      --cat-wheel: #9c6b1c;
+      --cat-wheel-bg: #f8f1e1;
+      --cat-wheel-bd: #e3d2b3;
       --danger: #b42318;
       --danger-bg: #fdeceb;
       --danger-border: #f8c9c5;
@@ -27,6 +40,13 @@
       --sidebar-w: 232px;
       --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+
+    /* Vy-specifika harmoniska accentfärger i samma nordiska palett */
+    [data-view="overview"] { --accent: #2f5d50; --accent-hover: #24493f; --accent-soft: #eaf1ee; --accent-border: #c7ddd5; }
+    [data-view="tasks"] { --accent: #a84b31; --accent-hover: #893b25; --accent-soft: #f8ece8; --accent-border: #e7c9bf; }
+    [data-view="projects"] { --accent: #2b557a; --accent-hover: #20425f; --accent-soft: #e9f1f8; --accent-border: #c6d7e3; }
+    [data-view="wheel"] { --accent: #9c6b1c; --accent-hover: #7d5615; --accent-soft: #f8f1e1; --accent-border: #e3d2b3; }
+    [data-view="settings"] { --accent: #5b4b6b; --accent-hover: #473a54; --accent-soft: #f0edf5; --accent-border: #d5cedc; }
 
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
@@ -114,6 +134,10 @@
       padding: 16px; box-shadow: var(--shadow);
     }
     .card + .card { margin-top: 12px; }
+    .card.done { opacity: 0.65; }
+    .card.done .task-proj-title { text-decoration: line-through; color: var(--muted); }
+    .task-proj-card { margin-bottom: 12px; }
+    .card + .task-proj-card, .task-proj-card + .card { margin-top: 0; }
     .highlight { outline: 2px solid var(--accent); outline-offset: 2px; background: var(--accent-soft) !important; }
 
     .pill {
@@ -123,15 +147,36 @@
     }
     .pill-countdown { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
     .pill-src { background: var(--subtle); color: var(--ink); border-color: var(--border); }
-    .pill-src-routine { background: var(--accent-soft); color: var(--accent); border-color: #c7ddd5; }
+    .pill-src-routine { background: var(--cat-routine-bg); color: var(--cat-routine); border-color: var(--cat-routine-bd); }
+    .pill-cat-routine { background: var(--cat-routine-bg); color: var(--cat-routine); border-color: var(--cat-routine-bd); }
+    .pill-cat-task { background: var(--cat-task-bg); color: var(--cat-task); border-color: var(--cat-task-bd); }
+    .pill-cat-project { background: var(--cat-project-bg); color: var(--cat-project); border-color: var(--cat-project-bd); }
+    .pill-cat-wheel { background: var(--cat-wheel-bg); color: var(--cat-wheel); border-color: var(--cat-wheel-bd); }
     .pill-offset { background: var(--subtle); color: var(--muted); border-color: var(--border); font-weight: 500; }
-    .pill-rec { background: var(--accent-soft); color: var(--accent); border-color: #c7ddd5; }
-    .pill-prio-Hög { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
-    .pill-prio-Låg { background: var(--subtle); color: var(--muted); border-color: var(--border); }
+    .pill-rec { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
 
     .subtabs { display: inline-flex; background: var(--subtle); padding: 4px; border-radius: var(--r-md); gap: 4px; margin-bottom: 16px; }
     .subtab { padding: 7px 14px; border-radius: var(--r-sm); font-size: 14px; font-weight: 600; color: var(--muted); }
     .subtab.active { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+
+    /* Generell Filterknapp & Filterpanel */
+    .btn-filter.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .active-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -6px 0 14px; }
+    .af-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+      border-radius: var(--r-full); font-size: 12px; font-weight: 600;
+      background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);
+    }
+    .af-pill button { color: inherit; font-weight: 700; font-size: 13px; line-height: 1; padding: 0 2px; }
+    .filter-panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg);
+      padding: 14px 16px; margin-bottom: 16px; box-shadow: var(--shadow);
+    }
+    .fp-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .fp-row:last-of-type { margin-bottom: 0; }
+    .fp-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+    .fp-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .fp-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); flex-wrap: wrap; }
 
     .filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 14px; }
     .chip {
@@ -157,6 +202,7 @@
     .next-name { font-weight: 600; color: var(--ink); }
     .next-sub { font-size: 12px; color: var(--muted); }
     .next-date { font-size: 13px; color: var(--muted); font-weight: 500; white-space: nowrap; }
+    .next-more-wrap { margin-top: 10px; display: flex; justify-content: center; }
 
     /* Veckokalender */
     .cal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
@@ -174,10 +220,57 @@
     .day-add:hover { background: var(--accent); color: #fff; }
     .cal-item {
       font-size: 12px; padding: 6px 8px; border-radius: 8px; background: var(--card);
-      border: 1px solid var(--border); text-align: left; width: 100%;
+      border: 1px solid var(--border); text-align: left; width: 100%; border-left: 3px solid var(--border-strong);
     }
     .cal-item:hover { border-color: var(--accent); }
-    .cal-item-sub { border-left: 3px solid var(--accent); }
+    .cal-item.cat-routine { border-left-color: var(--cat-routine); }
+    .cal-item.cat-task { border-left-color: var(--cat-task); }
+    .cal-item.cat-project { border-left-color: var(--cat-project); }
+    .cal-item.cat-wheel { border-left-color: var(--cat-wheel); }
+
+    /* Månadsvy (Google Kalender-stil) */
+    .mcal-weekdays {
+      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 4px;
+    }
+    .mcal-wd {
+      text-align: center; font-size: 11px; font-weight: 700; text-transform: uppercase;
+      color: var(--muted); padding: 4px 0;
+    }
+    .mcal-grid {
+      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px;
+    }
+    .mcal-cell {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-sm);
+      min-height: 86px; padding: 5px 4px; display: flex; flex-direction: column; gap: 3px;
+      cursor: pointer; min-width: 0; transition: border-color 0.15s, background 0.15s;
+    }
+    .mcal-cell:hover { border-color: var(--accent); }
+    .mcal-cell.outside { opacity: 0.45; background: var(--subtle); }
+    .mcal-cell.today { background: var(--accent-soft); border-color: var(--accent-border); }
+    .mcal-day-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+    .mcal-day-num {
+      font-size: 12px; font-weight: 600; color: var(--ink); width: 22px; height: 22px;
+      display: grid; place-items: center; border-radius: var(--r-full);
+    }
+    .mcal-day-num.today { background: var(--accent); color: #fff; font-weight: 700; }
+    .mcal-pill {
+      display: block; width: 100%; text-align: left; font-size: 11px; font-weight: 600;
+      padding: 2px 5px; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      border: 1px solid transparent; line-height: 1.3;
+    }
+    .mcal-pill.cat-routine { background: var(--cat-routine-bg); color: var(--cat-routine); border-color: var(--cat-routine-bd); }
+    .mcal-pill.cat-task { background: var(--cat-task-bg); color: var(--cat-task); border-color: var(--cat-task-bd); }
+    .mcal-pill.cat-project { background: var(--cat-project-bg); color: var(--cat-project); border-color: var(--cat-project-bd); }
+    .mcal-pill.cat-wheel { background: var(--cat-wheel-bg); color: var(--cat-wheel); border-color: var(--cat-wheel-bd); }
+    .mcal-more {
+      font-size: 10px; font-weight: 700; color: var(--muted); padding: 1px 4px; text-align: left;
+    }
+    @media (max-width: 600px) {
+      .mcal-grid, .mcal-weekdays { gap: 2px; }
+      .mcal-cell { min-height: 68px; padding: 3px 2px; }
+      .mcal-day-num { font-size: 11px; width: 20px; height: 20px; }
+      .mcal-pill { font-size: 10px; padding: 1px 3px; }
+    }
 
     /* Uppgifter, Rutiner, Projekt */
     .item-card {
@@ -200,7 +293,6 @@
     .progress { height: 6px; background: var(--subtle); border-radius: var(--r-full); overflow: hidden; margin: 8px 0; }
     .progress-bar { height: 100%; background: var(--accent); border-radius: var(--r-full); transition: width 0.2s; }
 
-    .sub-list { margin: 10px 0 0 33px; padding-top: 10px; border-top: 1px solid var(--subtle); display: flex; flex-direction: column; gap: 7px; }
     .sub-row { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 3px 6px; border-radius: var(--r-sm); }
     .sub-row.done .sub-txt { text-decoration: line-through; color: var(--muted); }
     .sub-due { font-size: 12px; color: var(--muted); white-space: nowrap; }
@@ -468,6 +560,28 @@
         if (dateKey(last) < todayStr) last = new Date(yr + 1, w.month, 0);
         return { dateKey: dateKey(last), auto: true };
       }
+      function getNearestUpcomingMonthYear(monthNum, now) {
+        const d = now || new Date();
+        const m = Number(monthNum) >= 1 && Number(monthNum) <= 12 ? Number(monthNum) : (d.getMonth() + 1);
+        const curMonth = d.getMonth() + 1;
+        const year = m < curMonth ? d.getFullYear() + 1 : d.getFullYear();
+        return { year, month: m };
+      }
+      function getNearestUpcomingMonthStart(monthNum, now) {
+        const { year, month } = getNearestUpcomingMonthYear(monthNum, now);
+        return year + '-' + pad2(month) + '-01';
+      }
+      function getNearestUpcomingMonthEnd(monthNum, now) {
+        const { year, month } = getNearestUpcomingMonthYear(monthNum, now);
+        const last = new Date(year, month, 0);
+        return dateKey(last);
+      }
+      function wheelDateHelpText(monthNum, now) {
+        const { year, month } = getNearestUpcomingMonthYear(monthNum, now);
+        const endDk = getNearestUpcomingMonthEnd(month, now);
+        return 'Lämnar du datum tomt sätts deadline automatiskt till sista dagen i ' +
+          MONTHS[month - 1].toLowerCase() + ' ' + year + ' (' + shortDate(endDk) + ').';
+      }
       function isQuarterlyDormant(t, todayStr) {
         if (t.isRoutine || t.recurrence !== 'quarterly' || !t.dueDate || t.done) return false;
         const vis = addMonths(t.dueDate, -1);
@@ -482,6 +596,7 @@
         const mCur = now.getMonth() + 1;
         const mNext = (now.getMonth() + 1) % 12 + 1;
         const mLater = (now.getMonth() + 3) % 12 + 1;
+        const curMidDate = dateKey(new Date(now.getFullYear(), now.getMonth(), 15));
         const routineDue = dateKey(addDays(now, 4));
         const bikeDue = dateKey(addDays(now, 5));
         const sommarItems = [
@@ -534,14 +649,15 @@
               id: uid('p'), title: 'Rensa & organisera hallen', description: 'Bättre förvaring för skor och jackor.',
               status: 'Pågår', deadline: dateKey(addDays(now, 6)), memberId: 'all',
               steps: [
-                { id: uid('s'), text: 'Rensa ur gamla skor', done: true },
-                { id: uid('s'), text: 'Köpa nya krokar', done: false },
-                { id: uid('s'), text: 'Montera skohylla', done: false }
+                { id: uid('s'), text: 'Rensa ur gamla skor', done: true, note: 'Skänk hela par till second hand', dueDate: '', memberId: 'm2' },
+                { id: uid('s'), text: 'Köpa nya krokar', done: false, note: 'Mät väggen bakom dörren först', dueDate: dateKey(addDays(now, 2)), memberId: 'm1' },
+                { id: uid('s'), text: 'Montera skohylla', done: false, note: '', dueDate: dateKey(addDays(now, 5)), memberId: 'all' }
               ]
             }
           ],
           wheel: [
             { id: uid('w'), month: mCur, title: 'Gå igenom hemförsäkringen', date: '', memberId: 'all', note: 'Jämför villkor', done: false },
+            { id: uid('w'), month: mCur, title: 'Betala månadsräkningar & elavtal', date: curMidDate, memberId: 'm1', note: 'Kolla rörligt elpris', done: false },
             { id: uid('w'), month: mNext, title: 'Boka däckbyte', date: '', memberId: 'm1', note: '', done: false },
             { id: uid('w'), month: mLater, title: 'Årlig kontroll av brandvarnare', date: dateKey(addDays(now, 95)), memberId: 'm2', note: 'Byt batterier vid behov', done: false }
           ]
@@ -585,7 +701,14 @@
             ...p,
             status: p.status === 'Klart' ? 'Klar' : (p.status || 'Pågår'),
             deadline: p.deadline || p.targetDate || '',
-            steps: Array.isArray(p.steps) ? p.steps : []
+            steps: Array.isArray(p.steps) ? p.steps.map(s => ({
+              id: (s && s.id) ? s.id : uid('s'),
+              text: String((s && s.text) || ''),
+              done: Boolean(s && s.done),
+              note: String((s && s.note) || ''),
+              dueDate: String((s && s.dueDate) || ''),
+              memberId: (s && s.memberId) ? s.memberId : 'all'
+            })) : []
           })) : [],
           wheel: Array.isArray(d.wheel) ? d.wheel.map(w => ({
             ...w,
@@ -599,15 +722,17 @@
       const ui = {
         tab: 'overview',
         weekOffset: 0,
+        monthOffset: 0,
+        showAllNext: false,
+        filterOpen: false,
+        fMember: 'all',
+        fRec: 'all',
+        fStatus: 'all',
+        fShowDone: true,
         incRec: false,
         taskSub: 'tasks',
-        tMember: 'all',
-        tRec: 'all',
-        tShowDone: true,
         showUpcomingQ: true,
         expanded: new Set(),
-        pStatus: 'all',
-        pMember: 'all',
         highlightId: '',
         highlightSubId: '',
         edItems: [],
@@ -667,20 +792,68 @@
         return { done: list.filter(x => x.done).length, total: list.length };
       }
 
+      // =========================================================
+      // 4B. GENERELLA FILTER (HJÄLPFUNKTIONER & PANEL)
+      // =========================================================
+      function getActiveFilters(view) {
+        const list = [];
+        if (ui.fMember !== 'all') {
+          const m = state.members.find(x => x.id === ui.fMember);
+          list.push({ key: 'fMember', label: 'Ansvarig: ' + (m ? m.name : ui.fMember) });
+        }
+        if ((view === 'overview' || view === 'tasks') && ui.fRec !== 'all') {
+          const recMap = { none: 'Engångs', weekly: 'Veckovis', monthly: 'Månadsvis', quarterly: 'Kvartalsvis', yearly: 'Årlig', routine: 'Rutiner' };
+          list.push({ key: 'fRec', label: 'Typ: ' + (recMap[ui.fRec] || ui.fRec) });
+        }
+        if (view === 'projects' && ui.fStatus !== 'all') {
+          list.push({ key: 'fStatus', label: 'Status: ' + ui.fStatus });
+        }
+        if ((view === 'tasks' || view === 'wheel') && !ui.fShowDone) {
+          list.push({ key: 'fShowDone', label: 'Dölj klara' });
+        }
+        if (view === 'overview' && ui.incRec) {
+          list.push({ key: 'incRec', label: 'Inkl. återkommande' });
+        }
+        return list;
+      }
+
+      function renderFilterButton(view) {
+        const count = getActiveFilters(view).length;
+        const isActive = count > 0;
+        return `<button class="btn btn-secondary btn-filter ${isActive ? 'active' : ''}" data-action="open-filter-modal">⚙ Filter${count > 0 ? ' (' + count + ')' : ''}</button>`;
+      }
+
+      function renderFilterArea(view) {
+        const active = getActiveFilters(view);
+        if (active.length === 0) return '';
+        return `
+          <div class="active-filters">
+            ${active.map(f => `<span class="af-pill">${esc(f.label)} <button data-action="clear-filter" data-key="${esc(f.key)}" aria-label="Ta bort filter">×</button></span>`).join('')}
+            <button class="btn btn-sm btn-secondary" data-action="clear-all-filters">Rensa filter</button>
+          </div>
+        `;
+      }
+
       function collectDeadlines(includeRecurring) {
         const now = new Date();
         const todayStr = dateKey(now);
         const out = [];
+        const effRec = ui.fRec;
+        const autoIncRec = includeRecurring || (effRec === 'weekly' || effRec === 'monthly' || effRec === 'quarterly' || effRec === 'yearly');
 
         state.tasks.forEach(t => {
           if (t.done || isQuarterlyDormant(t, todayStr)) return;
+          if (ui.fMember !== 'all' && t.memberId !== ui.fMember) return;
+          if (effRec === 'routine' && !t.isRoutine) return;
+          if (effRec !== 'all' && effRec !== 'routine' && (t.isRoutine || t.recurrence !== effRec)) return;
+
           const hasCl = Array.isArray(t.checklist) && t.checklist.length > 0;
 
           if (t.isRoutine) {
             if (t.dueDate) {
               const st = clStats(t);
               out.push({
-                tab: 'tasks', sub: 'tasks', hid: 'task-' + t.id, taskId: t.id,
+                tab: 'tasks', sub: 'tasks', hid: 'task-' + t.id, taskId: t.id, cat: 'routine',
                 src: 'Rutin ' + st.done + '/' + st.total, isRoutine: true,
                 title: t.title, subtext: '', memberId: t.memberId, dateKey: t.dueDate
               });
@@ -691,7 +864,7 @@
               if (!subDue) return;
               const offTxt = c.offsetDays !== null ? ' (' + offsetLabel(c.offsetDays) + ')' : '';
               out.push({
-                tab: 'tasks', sub: 'tasks', hid: 'task-' + t.id, subHid: 'rsub-' + c.id, taskId: t.id,
+                tab: 'tasks', sub: 'tasks', hid: 'task-' + t.id, subHid: 'rsub-' + c.id, taskId: t.id, cat: 'routine',
                 src: 'Rutindel', isRoutine: true, isSub: true,
                 title: c.text, subtext: 'Rutindel · ' + t.title + offTxt, calSub: t.title,
                 memberId: t.memberId, dateKey: subDue
@@ -701,10 +874,10 @@
             const st = hasCl ? clStats(t) : null;
             const taskSrc = hasCl ? ('Checklista ' + st.done + '/' + st.total) : 'Uppgift';
             if ((t.recurrence === 'none' || t.recurrence === 'quarterly') && t.dueDate) {
-              out.push({ tab: 'tasks', sub: 'tasks', hid: 'task-' + t.id, taskId: hasCl ? t.id : '', src: taskSrc, title: t.title, memberId: t.memberId, dateKey: t.dueDate });
-            } else if (t.recurrence !== 'none' && includeRecurring) {
+              out.push({ tab: 'tasks', sub: 'tasks', hid: 'task-' + t.id, taskId: hasCl ? t.id : '', cat: 'task', src: taskSrc, title: t.title, memberId: t.memberId, dateKey: t.dueDate });
+            } else if (t.recurrence !== 'none' && autoIncRec) {
               const dk = getNextResetDateKey(t.recurrence, now);
-              if (dk) out.push({ tab: 'tasks', sub: 'tasks', hid: 'task-' + t.id, taskId: hasCl ? t.id : '', src: '↻ ' + REC_LABELS[t.recurrence], title: t.title, memberId: t.memberId, dateKey: dk });
+              if (dk) out.push({ tab: 'tasks', sub: 'tasks', hid: 'task-' + t.id, taskId: hasCl ? t.id : '', cat: 'task', src: '↻ ' + REC_LABELS[t.recurrence], title: t.title, memberId: t.memberId, dateKey: dk });
             }
             if (hasCl) {
               t.checklist.forEach(c => {
@@ -713,7 +886,7 @@
                 if (!subDue) return;
                 const offTxt = c.offsetDays !== null ? ' (' + offsetLabel(c.offsetDays) + ')' : '';
                 out.push({
-                  tab: 'tasks', sub: 'tasks', hid: 'task-' + t.id, subHid: 'rsub-' + c.id, taskId: t.id,
+                  tab: 'tasks', sub: 'tasks', hid: 'task-' + t.id, subHid: 'rsub-' + c.id, taskId: t.id, cat: 'task',
                   src: 'Delpunkt', isRoutine: false, isSub: true,
                   title: c.text, subtext: 'Delpunkt · ' + t.title + offTxt, calSub: t.title,
                   memberId: t.memberId, dateKey: subDue
@@ -723,18 +896,33 @@
           }
         });
 
-        state.projects.forEach(p => {
-          if (p.status !== 'Klar' && p.deadline) {
-            out.push({ tab: 'projects', hid: 'proj-' + p.id, src: 'Projekt', title: p.title, memberId: p.memberId, dateKey: p.deadline });
-          }
-        });
+        if (effRec === 'all') {
+          state.projects.forEach(p => {
+            if (p.status === 'Klar') return;
+            if ((ui.fMember === 'all' || p.memberId === ui.fMember) && p.deadline) {
+              out.push({ tab: 'projects', hid: 'proj-' + p.id, cat: 'project', src: 'Projekt', title: p.title, memberId: p.memberId, dateKey: p.deadline });
+            }
+            (p.steps || []).forEach(s => {
+              if (s.done || !s.dueDate) return;
+              const effMember = (s.memberId && s.memberId !== 'all') ? s.memberId : p.memberId;
+              if (ui.fMember !== 'all' && effMember !== ui.fMember) return;
+              out.push({
+                tab: 'projects', hid: 'proj-' + p.id, subHid: 'pstep-' + s.id, cat: 'project',
+                src: 'Projektdelmål', isSub: true,
+                title: s.text, subtext: 'Projekt · ' + p.title, calSub: p.title,
+                memberId: effMember, dateKey: s.dueDate
+              });
+            });
+          });
 
-        state.wheel.forEach(w => {
-          if (!w.done) {
-            const wd = getWheelDeadline(w, now);
-            out.push({ tab: 'wheel', hid: 'wheel-' + w.id, src: 'Årshjul', title: w.title, memberId: w.memberId, dateKey: wd.dateKey });
-          }
-        });
+          state.wheel.forEach(w => {
+            if (ui.fMember !== 'all' && w.memberId !== ui.fMember) return;
+            if (!w.done) {
+              const wd = getWheelDeadline(w, now);
+              out.push({ tab: 'wheel', hid: 'wheel-' + w.id, cat: 'wheel', src: 'Årshjul', title: w.title, memberId: w.memberId, dateKey: wd.dateKey });
+            }
+          });
+        }
 
         return out
           .map(x => ({ ...x, cd: getCountdown(x.dateKey) }))
@@ -745,6 +933,55 @@
       // =========================================================
       // 5. RENDERING AV DE 5 VYERNA
       // =========================================================
+      function renderMonthCalendar(deadlines, todayStr) {
+        const now = new Date();
+        const viewDate = new Date(now.getFullYear(), now.getMonth() + ui.monthOffset, 1);
+        const viewYear = viewDate.getFullYear();
+        const viewMonth = viewDate.getMonth();
+        const firstDay = new Date(viewYear, viewMonth, 1);
+        const startMonday = getMonday(firstDay);
+        const lastDay = new Date(viewYear, viewMonth + 1, 0);
+        const totalDays = Math.ceil(((lastDay - startMonday) / 86400000 + 1) / 7) * 7;
+        const cells = Array.from({ length: Math.max(35, totalDays) }, (_, i) => addDays(startMonday, i));
+
+        return `
+          <section class="card" style="margin-top:16px;">
+            <div class="cal-head">
+              <strong>${MONTHS[viewMonth]} ${viewYear}</strong>
+              <div class="btn-row">
+                <button class="btn btn-sm btn-secondary" data-action="month-shift" data-delta="-1">←</button>
+                <button class="btn btn-sm btn-secondary" data-action="month-shift" data-delta="0">Idag</button>
+                <button class="btn btn-sm btn-secondary" data-action="month-shift" data-delta="1">→</button>
+              </div>
+            </div>
+            <div class="mcal-weekdays">
+              ${DAYS.map(d => `<div class="mcal-wd">${d}</div>`).join('')}
+            </div>
+            <div class="mcal-grid">
+              ${cells.map(d => {
+                const dk = dateKey(d);
+                const outside = d.getMonth() !== viewMonth;
+                const isToday = dk === todayStr;
+                const dayItems = deadlines.filter(x => x.dateKey === dk);
+                const shown = dayItems.slice(0, 3);
+                const extra = dayItems.length - shown.length;
+                return `
+                  <div class="mcal-cell ${outside ? 'outside' : ''} ${isToday ? 'today' : ''}" data-action="open-day" data-date="${dk}">
+                    <div class="mcal-day-top">
+                      <span class="mcal-day-num ${isToday ? 'today' : ''}">${d.getDate()}</span>
+                    </div>
+                    ${shown.map(it => `
+                      <button class="mcal-pill cat-${it.cat || 'task'}" data-action="jump" data-tab="${it.tab}" data-sub="${it.sub || ''}" data-hid="${esc(it.hid)}" data-subhid="${esc(it.subHid || '')}" data-tid="${esc(it.taskId || '')}" title="${esc(it.title)}">${esc(it.title)}</button>
+                    `).join('')}
+                    ${extra > 0 ? `<div class="mcal-more">+${extra} mer</div>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        `;
+      }
+
       function renderOverview() {
         const now = new Date();
         const todayStr = dateKey(now);
@@ -752,26 +989,32 @@
         const wk = getISOWeek(mon);
         const weekDates = Array.from({ length: 7 }, (_, i) => addDays(mon, i));
         const deadlines = collectDeadlines(ui.incRec);
-        const top3 = deadlines.slice(0, 3);
+        const shownNext = ui.showAllNext ? deadlines : deadlines.slice(0, 3);
+        const remainingCount = deadlines.length - 3;
 
         return `
           <div class="page-head">
             <h1 class="page-title">Översikt <span class="week-badge">v.${wk.week} · ${wk.year}</span></h1>
-            <button class="btn btn-primary" data-action="open-new-choice">+ Nytt</button>
+            <div class="btn-row">
+              ${renderFilterButton('overview')}
+              <button class="btn btn-primary" data-action="open-new-choice">+ Nytt</button>
+            </div>
           </div>
+
+          ${renderFilterArea('overview')}
 
           <section class="card next-card">
             <div class="next-head">
               <h2 class="next-title">Näst på tur:</h2>
-              <button class="chip ${ui.incRec ? 'active' : ''}" data-action="toggle-inc-rec">Inkl. återkommande</button>
+              <span style="font-size:12px;color:var(--muted);">${deadlines.length} kommande</span>
             </div>
-            ${top3.length === 0 ? '<div class="empty">Inga kommande deadlines just nu.</div>' : `
+            ${shownNext.length === 0 ? '<div class="empty">Inga kommande deadlines matchar filtret.</div>' : `
               <div class="next-list">
-                ${top3.map(item => `
+                ${shownNext.map(item => `
                   <button class="next-row" data-action="jump" data-tab="${item.tab}" data-sub="${item.sub || ''}" data-hid="${esc(item.hid)}" data-subhid="${esc(item.subHid || '')}" data-tid="${esc(item.taskId || '')}">
                     <div class="next-left">
                       <div class="next-top">
-                        <span class="pill ${item.isRoutine ? 'pill-src-routine' : 'pill-src'}">${esc(item.src)}</span>
+                        <span class="pill pill-cat-${item.cat || 'task'}">${esc(item.src)}</span>
                         <span class="next-name">${esc(item.title)}</span>
                         <span class="pill pill-countdown">${esc(item.cd.text)}</span>
                         ${memberPill(item.memberId)}
@@ -782,6 +1025,13 @@
                   </button>
                 `).join('')}
               </div>
+              ${remainingCount > 0 ? `
+                <div class="next-more-wrap">
+                  <button class="btn btn-sm btn-secondary" data-action="toggle-show-all-next">
+                    ${ui.showAllNext ? 'Visa färre' : 'Visa mer (' + remainingCount + ' till)'}
+                  </button>
+                </div>
+              ` : ''}
             `}
           </section>
 
@@ -805,7 +1055,7 @@
                       <button class="day-add" data-action="open-new-choice" data-date="${dk}" title="Skapa nytt denna dag">+</button>
                     </div>
                     ${dayItems.length === 0 ? '<div style="font-size:11px;color:var(--muted);">–</div>' : dayItems.map(it => `
-                      <button class="cal-item ${it.isSub ? 'cal-item-sub' : ''}" data-action="jump" data-tab="${it.tab}" data-sub="${it.sub || ''}" data-hid="${esc(it.hid)}" data-subhid="${esc(it.subHid || '')}" data-tid="${esc(it.taskId || '')}">
+                      <button class="cal-item cat-${it.cat || 'task'}" data-action="jump" data-tab="${it.tab}" data-sub="${it.sub || ''}" data-hid="${esc(it.hid)}" data-subhid="${esc(it.subHid || '')}" data-tid="${esc(it.taskId || '')}">
                         <div style="font-weight:600;">${esc(it.title)}</div>
                         <div style="font-size:11px;color:var(--muted);">${esc(it.calSub || it.src)}</div>
                       </button>
@@ -815,6 +1065,8 @@
               }).join('')}
             </div>
           </section>
+
+          ${renderMonthCalendar(deadlines, todayStr)}
         `;
       }
 
@@ -822,10 +1074,9 @@
         const todayStr = dateKey(new Date());
         const isRoutines = ui.taskSub === 'routines';
         const dormantQ = state.tasks
-          .filter(t => isQuarterlyDormant(t, todayStr))
+          .filter(t => isQuarterlyDormant(t, todayStr) && (ui.fMember === 'all' || t.memberId === ui.fMember))
           .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 
-        const prioRank = { 'Hög': 0, 'Normal': 1, 'Låg': 2 };
         function taskSortDate(t) {
           if (t.dueDate) return t.dueDate;
           if (Array.isArray(t.checklist) && t.checklist.length) {
@@ -837,10 +1088,10 @@
 
         const visible = state.tasks.filter(t => {
           if (isQuarterlyDormant(t, todayStr)) return false;
-          if (!ui.tShowDone && t.done) return false;
-          if (ui.tMember !== 'all' && t.memberId !== ui.tMember) return false;
-          if (ui.tRec === 'routine') return t.isRoutine;
-          if (ui.tRec !== 'all') return !t.isRoutine && t.recurrence === ui.tRec;
+          if (!ui.fShowDone && t.done) return false;
+          if (ui.fMember !== 'all' && t.memberId !== ui.fMember) return false;
+          if (ui.fRec === 'routine') return t.isRoutine;
+          if (ui.fRec !== 'all') return !t.isRoutine && t.recurrence === ui.fRec;
           return true;
         }).sort((a, b) => {
           if (a.done !== b.done) return a.done ? 1 : -1;
@@ -848,16 +1099,18 @@
           if (da && db && da !== db) return da.localeCompare(db);
           if (da && !db) return -1;
           if (!da && db) return 1;
-          const pa = prioRank[a.priority] != null ? prioRank[a.priority] : 1;
-          const pb = prioRank[b.priority] != null ? prioRank[b.priority] : 1;
-          if (pa !== pb) return pa - pb;
           return (a.title || '').localeCompare(b.title || '', 'sv');
         });
+
+        const visibleTemplates = state.routineTemplates.filter(rt =>
+          ui.fMember === 'all' || rt.defaultMemberId === ui.fMember
+        );
 
         return `
           <div class="page-head">
             <h1 class="page-title">Uppgifter</h1>
             <div class="btn-row">
+              ${renderFilterButton('tasks')}
               ${!isRoutines ? `
                 <button class="btn btn-primary" data-action="open-task">+ Ny uppgift</button>
                 <button class="btn btn-secondary" data-action="open-pick-routine">+ Rutin</button>
@@ -867,22 +1120,14 @@
             </div>
           </div>
 
+          ${renderFilterArea('tasks')}
+
           <div class="subtabs">
             <button class="subtab ${!isRoutines ? 'active' : ''}" data-action="task-sub" data-v="tasks">Aktuella</button>
             <button class="subtab ${isRoutines ? 'active' : ''}" data-action="task-sub" data-v="routines">Rutiner (${state.routineTemplates.length})</button>
           </div>
 
           ${!isRoutines ? `
-            <div class="filters">
-              <button class="chip ${ui.tMember === 'all' ? 'active' : ''}" data-action="f-tmember" data-v="all">Alla</button>
-              ${state.members.map(m => `<button class="chip ${ui.tMember === m.id ? 'active' : ''}" data-action="f-tmember" data-v="${esc(m.id)}">${esc(m.name)}</button>`).join('')}
-              <span style="width:6px;"></span>
-              ${[['all','Alla typer'],['none','Engångs'],['weekly','Veckovis'],['monthly','Månadsvis'],['quarterly','Kvartalsvis'],['yearly','Årlig'],['routine','Rutiner']].map(([v,l]) =>
-                `<button class="chip ${ui.tRec === v ? 'active' : ''}" data-action="f-trec" data-v="${v}">${l}</button>`
-              ).join('')}
-              <label class="chip-check"><input type="checkbox" data-action="toggle-tshow" ${ui.tShowDone ? 'checked' : ''} /> Visa klara</label>
-            </div>
-
             ${visible.length === 0 ? '<div class="card empty">Inga uppgifter matchar filtret.</div>' : visible.map(t => {
               const hi = ui.highlightId === 'task-' + t.id ? 'highlight' : '';
               const hasCl = Array.isArray(t.checklist) && t.checklist.length > 0;
@@ -892,46 +1137,52 @@
               if (t.isRoutine || hasCl) {
                 const st = clStats(t);
                 const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
-                const open = ui.expanded.has(t.id);
                 return `
-                  <div id="item-task-${esc(t.id)}" class="item-card ${t.done ? 'done' : ''} ${hi}">
-                    <div class="item-row">
-                      <button class="chk ${t.done ? 'on' : ''}" data-action="toggle-task" data-id="${esc(t.id)}">${t.done ? '✓' : ''}</button>
-                      <div class="item-body">
-                        <div class="item-title" style="cursor:pointer;" data-action="toggle-expand" data-id="${esc(t.id)}">${esc(t.title)}</div>
-                        ${t.note ? `<div class="item-note">${esc(t.note)}</div>` : ''}
-                        <div class="meta-row">
-                          <span class="pill ${t.isRoutine ? 'pill-src-routine' : 'pill-src'}">${t.isRoutine ? 'Rutin' : 'Checklista'} ${st.done}/${st.total}</span>
-                          ${memberPill(t.memberId)}
-                          ${!t.isRoutine && t.priority !== 'Normal' ? `<span class="pill pill-prio-${esc(t.priority)}">${esc(t.priority)}</span>` : ''}
-                          ${isRec ? `<span class="pill pill-rec">↻ ${esc(REC_LABELS[t.recurrence])}</span>` : ''}
-                          ${t.dueDate ? `<span style="color:${cd && cd.overdue && !t.done ? 'var(--danger)' : 'var(--muted)'};">Deadline: <strong>${esc(shortDate(t.dueDate))}</strong></span>` : ''}
-                          <button class="btn btn-sm btn-secondary" data-action="toggle-expand" data-id="${esc(t.id)}">${open ? '▾ Dölj' : '▸ Checklista'}</button>
+                  <div id="item-task-${esc(t.id)}" class="card task-proj-card ${t.done ? 'done' : ''} ${hi}">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                      <div style="display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1;">
+                        <button class="chk ${t.done ? 'on' : ''}" data-action="toggle-task" data-id="${esc(t.id)}" title="Markera som klar" style="margin-top:2px;">${t.done ? '✓' : ''}</button>
+                        <div style="min-width:0;flex:1;">
+                          <div class="task-proj-title" style="font-weight:700;font-size:17px;">${esc(t.title)}</div>
+                          ${t.note ? `<div class="item-note">${esc(t.note)}</div>` : ''}
+                          <div class="meta-row">
+                            <span class="pill ${t.isRoutine ? 'pill-cat-routine' : 'pill-cat-task'}">${t.isRoutine ? 'Rutin' : 'Checklista'}</span>
+                            ${t.done ? '<span class="pill pill-rec">Klar</span>' : ''}
+                            ${memberPill(t.memberId)}
+                            ${isRec ? `<span class="pill pill-rec">↻ ${esc(REC_LABELS[t.recurrence])}</span>` : ''}
+                            ${t.dueDate ? `<span style="color:${cd && cd.overdue && !t.done ? 'var(--danger)' : 'var(--muted)'};">Deadline: <strong>${esc(shortDate(t.dueDate))}</strong></span>` : ''}
+                            <span>${st.done}/${st.total} delmål</span>
+                          </div>
                         </div>
-                        <div class="progress"><div class="progress-bar" style="width:${pct}%"></div></div>
                       </div>
-                      <button class="btn-icon" data-action="${t.isRoutine ? 'open-edit-routine' : 'open-task'}" data-id="${esc(t.id)}" title="Redigera">✎</button>
-                      <button class="btn-icon danger" data-action="del-task" data-id="${esc(t.id)}" title="Ta bort">✕</button>
+                      <div class="btn-row">
+                        <button class="btn-icon" data-action="${t.isRoutine ? 'open-edit-routine' : 'open-task'}" data-id="${esc(t.id)}" title="Redigera">✎</button>
+                        <button class="btn-icon danger" data-action="del-task" data-id="${esc(t.id)}" title="Ta bort">✕</button>
+                      </div>
                     </div>
-                    ${open ? `
-                      <div class="sub-list">
-                        ${t.checklist.map(c => {
-                          const subDue = c.offsetDays !== null && t.dueDate ? calcSubDueDate(t.dueDate, c.offsetDays) : (c.dueDate || '');
-                          const subCd = subDue ? getCountdown(subDue) : null;
-                          const subHi = ui.highlightSubId === 'rsub-' + c.id ? 'highlight' : '';
-                          const datePart = subDue ? (subCd && subCd.diff === 0 ? 'Idag' : shortDate(subDue)) : '';
-                          const offPart = c.offsetDays !== null ? offsetLabel(c.offsetDays) : '';
-                          const metaTxt = [datePart, offPart].filter(Boolean).join(' · ');
-                          return `
-                            <div id="item-rsub-${esc(c.id)}" class="sub-row ${c.done ? 'done' : ''} ${subHi}">
-                              <button class="chk ${c.done ? 'on' : ''}" data-action="toggle-rcheck" data-tid="${esc(t.id)}" data-cid="${esc(c.id)}">${c.done ? '✓' : ''}</button>
-                              <span class="sub-txt" style="flex:1;">${esc(c.text)}</span>
-                              ${metaTxt ? `<span class="sub-due" style="${subCd && subCd.overdue && !c.done ? 'color:var(--danger);font-weight:600;' : ''}">${esc(metaTxt)}</span>` : ''}
-                            </div>
-                          `;
-                        }).join('')}
-                      </div>
-                    ` : ''}
+                    <div class="progress"><div class="progress-bar" style="width:${pct}%"></div></div>
+                    <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+                      ${t.checklist.map(c => {
+                        const subDue = c.offsetDays !== null && t.dueDate ? calcSubDueDate(t.dueDate, c.offsetDays) : (c.dueDate || '');
+                        const subCd = subDue ? getCountdown(subDue) : null;
+                        const subHi = ui.highlightSubId === 'rsub-' + c.id ? 'highlight' : '';
+                        const datePart = subDue ? (subCd && subCd.diff === 0 ? 'Idag' : shortDate(subDue)) : '';
+                        const offPart = c.offsetDays !== null ? offsetLabel(c.offsetDays) : '';
+                        const metaTxt = [datePart, offPart].filter(Boolean).join(' · ');
+                        return `
+                          <div id="item-rsub-${esc(c.id)}" class="sub-row ${c.done ? 'done' : ''} ${subHi}">
+                            <button class="chk ${c.done ? 'on' : ''}" data-action="toggle-rcheck" data-tid="${esc(t.id)}" data-cid="${esc(c.id)}">${c.done ? '✓' : ''}</button>
+                            <span class="sub-txt" style="flex:1;">${esc(c.text)}</span>
+                            ${metaTxt ? `<span class="sub-due" style="${subCd && subCd.overdue && !c.done ? 'color:var(--danger);font-weight:600;' : ''}">${esc(metaTxt)}</span>` : ''}
+                            <button class="btn-icon danger" data-action="del-rcheck" data-tid="${esc(t.id)}" data-cid="${esc(c.id)}" title="Ta bort">✕</button>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                    <form data-form="add-rcheck" data-tid="${esc(t.id)}" style="display:flex;gap:8px;margin-top:10px;">
+                      <input class="input" name="text" placeholder="Lägg till delmål..." required />
+                      <button class="btn btn-sm btn-secondary" type="submit">Lägg till</button>
+                    </form>
                   </div>
                 `;
               }
@@ -945,7 +1196,6 @@
                       ${t.note ? `<div class="item-note">${esc(t.note)}</div>` : ''}
                       <div class="meta-row">
                         ${memberPill(t.memberId)}
-                        ${t.priority !== 'Normal' ? `<span class="pill pill-prio-${esc(t.priority)}">${esc(t.priority)}</span>` : ''}
                         ${isRec ? `<span class="pill pill-rec">↻ ${esc(REC_LABELS[t.recurrence])}</span>` : ''}
                         ${t.dueDate ? `<span style="color:${cd && cd.overdue && !t.done ? 'var(--danger)' : 'var(--muted)'};">Deadline: <strong>${esc(shortDate(t.dueDate))}</strong></span>` : ''}
                       </div>
@@ -988,57 +1238,57 @@
               </div>
             ` : ''}
           ` : `
-            ${state.routineTemplates.length === 0 ? '<div class="card empty">Inga rutinmallar ännu. Klicka på "+ Ny rutinmall".</div>' : `
-              <div class="grid-2">
-                ${state.routineTemplates.map(rt => `
-                  <div class="card">
-                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
-                      <div>
-                        <div style="font-weight:700;font-size:16px;">${esc(rt.name)}</div>
-                        <div class="meta-row" style="margin-top:3px;">
-                          <span>${rt.items.length} punkter</span>
-                          ${memberPill(rt.defaultMemberId)}
-                        </div>
-                      </div>
-                      <div class="btn-row">
-                        <button class="btn btn-sm btn-primary" data-action="open-start-routine" data-id="${esc(rt.id)}">Starta</button>
-                        <button class="btn btn-sm btn-secondary" data-action="open-template" data-id="${esc(rt.id)}">Redigera</button>
-                        <button class="btn-icon danger" data-action="del-template" data-id="${esc(rt.id)}" title="Ta bort">✕</button>
-                      </div>
+            ${visibleTemplates.length === 0 ? '<div class="card empty">Inga rutinmallar matchar filtret.</div>' : visibleTemplates.map(rt => `
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                  <div>
+                    <div style="font-weight:700;font-size:17px;">${esc(rt.name)}</div>
+                    <div class="meta-row">
+                      <span class="pill pill-src-routine">Rutinmall</span>
+                      ${memberPill(rt.defaultMemberId)}
+                      <span>${rt.items.length} delmål</span>
                     </div>
-                    <ul style="margin:10px 0 0;padding-left:18px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px;">
-                      ${rt.items.map(i => `
-                        <li>
-                          <span>${esc(i.text)}</span>
-                          ${i.offsetDays !== null ? `<span class="pill pill-offset" style="margin-left:6px;font-size:11px;padding:1px 7px;">${esc(offsetLabel(i.offsetDays))}</span>` : ''}
-                        </li>
-                      `).join('')}
-                    </ul>
                   </div>
-                `).join('')}
+                  <div class="btn-row">
+                    <button class="btn btn-sm btn-primary" data-action="open-start-routine" data-id="${esc(rt.id)}">Starta</button>
+                    <button class="btn-icon" data-action="open-template" data-id="${esc(rt.id)}" title="Redigera">✎</button>
+                    <button class="btn-icon danger" data-action="del-template" data-id="${esc(rt.id)}" title="Ta bort">✕</button>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;">
+                  ${rt.items.map(i => `
+                    <div class="sub-row">
+                      <span style="color:var(--muted);width:18px;text-align:center;">•</span>
+                      <span class="sub-txt" style="flex:1;">${esc(i.text)}</span>
+                      ${i.offsetDays !== null ? `<span class="pill pill-offset" style="font-size:11px;padding:1px 7px;">${esc(offsetLabel(i.offsetDays))}</span>` : ''}
+                      <button class="btn-icon danger" data-action="del-tpl-item" data-id="${esc(rt.id)}" data-iid="${esc(i.id)}" title="Ta bort">✕</button>
+                    </div>
+                  `).join('')}
+                </div>
+                <form data-form="add-tpl-item" data-id="${esc(rt.id)}" style="display:flex;gap:8px;margin-top:10px;">
+                  <input class="input" name="text" placeholder="Lägg till delmål..." required />
+                  <button class="btn btn-sm btn-secondary" type="submit">Lägg till</button>
+                </form>
               </div>
-            `}
+            `).join('')}
           `}
         `;
       }
 
       function renderProjects() {
         const filtered = state.projects.filter(p =>
-          (ui.pStatus === 'all' || p.status === ui.pStatus) &&
-          (ui.pMember === 'all' || p.memberId === ui.pMember)
+          (ui.fStatus === 'all' || p.status === ui.fStatus) &&
+          (ui.fMember === 'all' || p.memberId === ui.fMember)
         );
         return `
           <div class="page-head">
             <h1 class="page-title">Projekt</h1>
-            <button class="btn btn-primary" data-action="open-project">+ Nytt projekt</button>
+            <div class="btn-row">
+              ${renderFilterButton('projects')}
+              <button class="btn btn-primary" data-action="open-project">+ Nytt projekt</button>
+            </div>
           </div>
-          <div class="filters">
-            <button class="chip ${ui.pStatus === 'all' ? 'active' : ''}" data-action="f-pstatus" data-v="all">Alla statusar</button>
-            ${STATUSES.map(s => `<button class="chip ${ui.pStatus === s ? 'active' : ''}" data-action="f-pstatus" data-v="${s}">${s}</button>`).join('')}
-            <span style="width:6px;"></span>
-            <button class="chip ${ui.pMember === 'all' ? 'active' : ''}" data-action="f-pmember" data-v="all">Alla</button>
-            ${state.members.map(m => `<button class="chip ${ui.pMember === m.id ? 'active' : ''}" data-action="f-pmember" data-v="${esc(m.id)}">${esc(m.name)}</button>`).join('')}
-          </div>
+          ${renderFilterArea('projects')}
           ${filtered.length === 0 ? '<div class="card empty">Inga projekt matchar filtret.</div>' : filtered.map(p => {
             const done = p.steps.filter(s => s.done).length;
             const pct = p.steps.length ? Math.round((done / p.steps.length) * 100) : 0;
@@ -1063,17 +1313,32 @@
                 </div>
                 <div class="progress"><div class="progress-bar" style="width:${pct}%"></div></div>
                 <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
-                  ${p.steps.map(s => `
-                    <div class="sub-row ${s.done ? 'done' : ''}">
-                      <button class="chk ${s.done ? 'on' : ''}" data-action="toggle-step" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}">${s.done ? '✓' : ''}</button>
-                      <span class="sub-txt" style="flex:1;">${esc(s.text)}</span>
-                      <button class="btn-icon danger" data-action="del-step" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}" title="Ta bort">✕</button>
-                    </div>
-                  `).join('')}
+                  ${p.steps.map(s => {
+                    const sCd = s.dueDate ? getCountdown(s.dueDate) : null;
+                    const sHi = ui.highlightSubId === 'pstep-' + s.id ? 'highlight' : '';
+                    return `
+                      <div id="item-pstep-${esc(s.id)}" class="sub-row ${s.done ? 'done' : ''} ${sHi}" style="align-items:flex-start;padding:5px 6px;">
+                        <button class="chk ${s.done ? 'on' : ''}" data-action="toggle-step" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}" style="margin-top:2px;">${s.done ? '✓' : ''}</button>
+                        <div style="flex:1;min-width:0;cursor:pointer;" data-action="open-step" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}">
+                          <div class="sub-txt" style="font-weight:500;">${esc(s.text)}</div>
+                          ${s.note ? `<div style="font-size:12px;color:var(--muted);margin-top:1px;">${esc(s.note)}</div>` : ''}
+                          ${(s.dueDate || (s.memberId && s.memberId !== 'all')) ? `
+                            <div class="meta-row" style="margin-top:3px;">
+                              ${memberPill(s.memberId)}
+                              ${s.dueDate ? `<span style="color:${sCd && sCd.overdue && !s.done ? 'var(--danger);font-weight:600;' : 'var(--muted)'};">${esc(shortDate(s.dueDate))}${sCd && !s.done ? ' · ' + esc(sCd.text) : ''}</span>` : ''}
+                            </div>
+                          ` : ''}
+                        </div>
+                        <button class="btn-icon" data-action="open-step" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}" title="Redigera delmål">✎</button>
+                        <button class="btn-icon danger" data-action="del-step" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}" title="Ta bort">✕</button>
+                      </div>
+                    `;
+                  }).join('')}
                 </div>
-                <form data-form="add-step" data-pid="${esc(p.id)}" style="display:flex;gap:8px;margin-top:10px;">
-                  <input class="input" name="text" placeholder="Lägg till delmål..." required />
+                <form data-form="add-step" data-pid="${esc(p.id)}" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+                  <input class="input" style="flex:1;min-width:160px;" name="text" placeholder="Lägg till delmål..." required />
                   <button class="btn btn-sm btn-secondary" type="submit">Lägg till</button>
+                  <button class="btn btn-sm btn-secondary" type="button" data-action="open-step" data-pid="${esc(p.id)}">+ Detaljerat delmål</button>
                 </form>
               </div>
             `;
@@ -1086,20 +1351,31 @@
         return `
           <div class="page-head">
             <h1 class="page-title">Årshjul</h1>
-            <button class="btn btn-primary" data-action="open-wheel">+ Ny årshjulspost</button>
+            <div class="btn-row">
+              ${renderFilterButton('wheel')}
+              <button class="btn btn-primary" data-action="open-wheel">+ Ny årshjulspost</button>
+            </div>
           </div>
+          ${renderFilterArea('wheel')}
           <div class="grid-2">
             ${MONTHS.map((mName, idx) => {
               const mNum = idx + 1;
-              const posts = state.wheel.filter(w => w.month === mNum);
+              // Sortera alltid månadens aktiviteter efter beräknad deadline (tidigaste först), sekundärt alfabetiskt
+              const posts = state.wheel
+                .filter(w => w.month === mNum && (ui.fMember === 'all' || w.memberId === ui.fMember) && (ui.fShowDone || !w.done))
+                .map(w => ({ w, wd: getWheelDeadline(w, now) }))
+                .sort((a, b) => {
+                  const cmp = a.wd.dateKey.localeCompare(b.wd.dateKey);
+                  if (cmp !== 0) return cmp;
+                  return (a.w.title || '').localeCompare(b.w.title || '', 'sv');
+                });
               return `
                 <div class="card">
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                     <strong>${mName}</strong>
                     <button class="btn btn-sm btn-secondary" data-action="open-wheel" data-month="${mNum}">+</button>
                   </div>
-                  ${posts.length === 0 ? '<div style="font-size:12px;color:var(--muted);">Inga poster</div>' : posts.map(w => {
-                    const wd = getWheelDeadline(w, now);
+                  ${posts.length === 0 ? '<div style="font-size:12px;color:var(--muted);">Inga poster</div>' : posts.map(({ w, wd }) => {
                     const hi = ui.highlightId === 'wheel-' + w.id ? 'highlight' : '';
                     return `
                       <div id="item-wheel-${esc(w.id)}" class="sub-row ${w.done ? 'done' : ''} ${hi}" style="padding:5px 0;align-items:flex-start;">
@@ -1162,6 +1438,7 @@
 
       function render() {
         try {
+          document.body.dataset.view = ui.tab;
           let content = '';
           if (ui.tab === 'overview') content = renderOverview();
           else if (ui.tab === 'tasks') content = renderTasks();
@@ -1170,7 +1447,7 @@
           else content = renderSettings();
 
           document.getElementById('app').innerHTML = `
-            <div class="shell">
+            <div class="shell" data-view="${esc(ui.tab)}">
               <aside class="sidebar">
                 <div class="brand">
                   <div class="brand-mark">F</div>
@@ -1206,12 +1483,25 @@
       // =========================================================
       // 6. MODALER & MOBILVÄNLIG CHECKLISTA-EDITOR
       // =========================================================
+      function resetModalScroll() {
+        const bg = document.getElementById('modal-bg');
+        const box = bg ? bg.querySelector('.modal') : null;
+        if (bg) bg.scrollTop = 0;
+        if (box) box.scrollTop = 0;
+      }
+
       function openModal(title, html) {
         document.getElementById('modal-title').textContent = title;
         document.getElementById('modal-body').innerHTML = html;
         document.getElementById('modal-bg').classList.add('open');
+        resetModalScroll();
+        requestAnimationFrame(() => {
+          resetModalScroll();
+          setTimeout(resetModalScroll, 0);
+        });
       }
       function closeModal() {
+        resetModalScroll();
         document.getElementById('modal-bg').classList.remove('open');
       }
 
@@ -1226,7 +1516,7 @@
         const box = document.getElementById('cl-ed-list');
         if (!box) return;
         if (ui.edItems.length === 0) {
-          box.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:4px 0;">Inga punkter ännu. Lägg till en nedan.</div>';
+          box.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:4px 0;">Inga delmål ännu. Lägg till ett nedan.</div>';
           return;
         }
         box.innerHTML = ui.edItems.map((it, idx) => {
@@ -1235,7 +1525,7 @@
             <div class="cl-ed-row">
               <div class="cl-ed-top">
                 ${ui.edShowDone ? `<button type="button" class="chk ${it.done ? 'on' : ''}" data-action="ed-toggle" data-idx="${idx}">${it.done ? '✓' : ''}</button>` : ''}
-                <textarea class="input inp-txt" rows="1" data-ed-idx="${idx}" placeholder="Punkt...">${esc(it.text)}</textarea>
+                <textarea class="input inp-txt" rows="1" data-ed-idx="${idx}" placeholder="Delmål...">${esc(it.text)}</textarea>
               </div>
               <div class="cl-ed-meta">
                 <label class="cl-ed-off-wrap">
@@ -1274,12 +1564,12 @@
             </div>
             <div class="help-box">Lämna <strong>Dagar före</strong> tomt för ingen egen deadline, 0 = samma dag, 3 = 3 dagar före huvuddeadline.</div>
             <div id="cl-ed-bulk-wrap" style="display:none;margin-bottom:8px;">
-              <textarea class="textarea" id="cl-ed-bulk" rows="3" placeholder="En punkt per rad..."></textarea>
+              <textarea class="textarea" id="cl-ed-bulk" rows="3" placeholder="Ett delmål per rad..."></textarea>
               <button type="button" class="btn btn-sm btn-secondary" data-action="ed-apply-bulk" style="margin-top:4px;">Lägg till rader</button>
             </div>
             <div id="cl-ed-list" class="cl-ed" data-calc="${showCalc ? '1' : '0'}"></div>
             <div class="cl-ed-add">
-              <input class="input inp-txt" id="cl-ed-new" type="text" placeholder="Lägg till punkt..." />
+              <input class="input inp-txt" id="cl-ed-new" type="text" placeholder="Lägg till delmål..." />
               <input class="input inp-off" id="cl-ed-new-off" type="number" min="0" placeholder="Dagar" />
               <button type="button" class="btn btn-sm btn-secondary" data-action="ed-add">+</button>
             </div>
@@ -1293,7 +1583,11 @@
           <div class="choice-grid">
             <button class="choice-card" data-action="open-task" data-date="${esc(d)}">
               <div class="choice-title">Ny uppgift</div>
-              <div class="choice-sub">Engångs, återkommande eller med checklista</div>
+              <div class="choice-sub">Engångs, återkommande eller med delmål</div>
+            </button>
+            <button class="choice-card" data-action="open-pick-routine" data-date="${esc(d)}">
+              <div class="choice-title">Starta rutin</div>
+              <div class="choice-sub">Skapa från en befintlig rutinmall</div>
             </button>
             <button class="choice-card" data-action="open-project" data-date="${esc(d)}">
               <div class="choice-title">Nytt projekt</div>
@@ -1307,10 +1601,116 @@
         `);
       }
 
+      function openFilterModal() {
+        openModal('Filter', `
+          <div class="fp-row">
+            <div class="fp-label">Ansvarig</div>
+            <div class="fp-chips">
+              <button class="chip ${ui.fMember === 'all' ? 'active' : ''}" data-action="set-fmember" data-v="all">Alla</button>
+              ${state.members.map(m => `<button class="chip ${ui.fMember === m.id ? 'active' : ''}" data-action="set-fmember" data-v="${esc(m.id)}">${esc(m.name)}</button>`).join('')}
+            </div>
+          </div>
+          <div class="fp-row">
+            <div class="fp-label">Typ / Upprepning</div>
+            <div class="fp-chips">
+              ${[['all','Alla typer'],['none','Engångs'],['weekly','Veckovis'],['monthly','Månadsvis'],['quarterly','Kvartalsvis'],['yearly','Årlig'],['routine','Rutiner']].map(([v, l]) =>
+                `<button class="chip ${ui.fRec === v ? 'active' : ''}" data-action="set-frec" data-v="${v}">${l}</button>`
+              ).join('')}
+            </div>
+          </div>
+          <div class="fp-row">
+            <div class="fp-label">Projektstatus</div>
+            <div class="fp-chips">
+              <button class="chip ${ui.fStatus === 'all' ? 'active' : ''}" data-action="set-fstatus" data-v="all">Alla statusar</button>
+              ${STATUSES.map(s => `<button class="chip ${ui.fStatus === s ? 'active' : ''}" data-action="set-fstatus" data-v="${s}">${s}</button>`).join('')}
+            </div>
+          </div>
+          <div class="fp-row">
+            <div class="fp-label">Alternativ</div>
+            <div class="fp-chips" style="flex-direction:column;align-items:flex-start;">
+              <label class="chip-check"><input type="checkbox" data-action="toggle-fshowdone" ${ui.fShowDone ? 'checked' : ''} /> Visa klara</label>
+              <label class="chip-check"><input type="checkbox" data-action="toggle-inc-rec-chk" ${ui.incRec ? 'checked' : ''} /> Inkl. återkommande i Näst på tur</label>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn btn-secondary" data-action="clear-all-filters">Rensa filter</button>
+            <button type="button" class="btn btn-primary" data-action="close-modal">Klar</button>
+          </div>
+        `);
+      }
+
+      function openStepModal(pid, sid) {
+        const p = state.projects.find(x => x.id === pid);
+        if (!p) return;
+        const s = sid ? (p.steps || []).find(x => x.id === sid) : null;
+        openModal(s ? 'Redigera delmål' : 'Nytt delmål', `
+          <form data-form="save-step" data-pid="${esc(pid)}" data-sid="${esc(sid || '')}">
+            <div class="f-group">
+              <label class="f-label">Titel</label>
+              <input class="input" name="text" required value="${esc(s ? s.text : '')}" placeholder="Vad ska göras?" />
+            </div>
+            <div class="f-group">
+              <label class="f-label">Anteckning</label>
+              <textarea class="textarea" name="note" rows="2" placeholder="Valfri anteckning...">${esc(s ? s.note : '')}</textarea>
+            </div>
+            <div class="f-row">
+              <div class="f-group">
+                <label class="f-label">Ansvarig</label>
+                <select class="select" name="memberId">${memberOpts(s ? s.memberId : 'all')}</select>
+              </div>
+              <div class="f-group">
+                <label class="f-label">Deadline (valfritt)</label>
+                <input class="input" name="dueDate" type="date" value="${esc(s ? s.dueDate : '')}" />
+              </div>
+            </div>
+            ${s ? `
+              <label class="check-opt">
+                <input type="checkbox" name="done" ${s.done ? 'checked' : ''} />
+                <span>Klar</span>
+              </label>
+            ` : ''}
+            <div class="modal-foot">
+              ${s ? `<button type="button" class="btn btn-danger" data-action="del-step" data-pid="${esc(pid)}" data-sid="${esc(s.id)}">Ta bort</button>` : '<div></div>'}
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary" data-action="close-modal">Avbryt</button>
+                <button type="submit" class="btn btn-primary">Spara</button>
+              </div>
+            </div>
+          </form>
+        `);
+      }
+
+      function openDayModal(dk) {
+        const deadlines = collectDeadlines(ui.incRec).filter(x => x.dateKey === dk);
+        const d = parseDate(dk);
+        const title = d ? (d.getDate() + ' ' + MONTHS[d.getMonth()].toLowerCase() + ' ' + d.getFullYear()) : dk;
+        openModal(title, `
+          ${deadlines.length === 0 ? '<div class="empty" style="padding:14px 0;">Inga planerade aktiviteter denna dag.</div>' : `
+            <div class="next-list" style="margin-bottom:14px;">
+              ${deadlines.map(item => `
+                <button class="next-row" data-action="jump-from-modal" data-tab="${item.tab}" data-sub="${item.sub || ''}" data-hid="${esc(item.hid)}" data-subhid="${esc(item.subHid || '')}" data-tid="${esc(item.taskId || '')}">
+                  <div class="next-left">
+                    <div class="next-top">
+                      <span class="pill pill-cat-${item.cat || 'task'}">${esc(item.src)}</span>
+                      <span class="next-name">${esc(item.title)}</span>
+                      ${memberPill(item.memberId)}
+                    </div>
+                    ${item.subtext ? `<div class="next-sub">${esc(item.subtext)}</div>` : ''}
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          `}
+          <div class="modal-foot">
+            <button type="button" class="btn btn-secondary" data-action="close-modal">Stäng</button>
+            <button type="button" class="btn btn-primary" data-action="open-new-choice" data-date="${esc(dk)}">+ Skapa nytt denna dag</button>
+          </div>
+        `);
+      }
+
       function openTaskModal(id, prefillDate) {
         const t = id ? state.tasks.find(x => x.id === id) : null;
         const rec = t ? t.recurrence : 'none';
-        const prio = t ? t.priority : 'Normal';
         const due = t ? (t.dueDate || '') : (prefillDate || '');
         const showDue = rec === 'none' || rec === 'quarterly';
 
@@ -1330,38 +1730,32 @@
               <label class="f-label">Anteckning</label>
               <textarea class="textarea" name="note" rows="2">${esc(t ? t.note : '')}</textarea>
             </div>
+
+            ${editorBlockHtml(true, 'Delmål (valfritt)')}
+
             <div class="f-row">
               <div class="f-group">
                 <label class="f-label">Ansvarig</label>
                 <select class="select" name="memberId">${memberOpts(t ? t.memberId : 'all')}</select>
               </div>
               <div class="f-group">
-                <label class="f-label">Prioritet</label>
-                <select class="select" name="priority">
-                  ${['Låg','Normal','Hög'].map(p => `<option value="${p}" ${prio === p ? 'selected' : ''}>${p}</option>`).join('')}
-                </select>
-              </div>
-            </div>
-            <div class="f-row">
-              <div class="f-group">
                 <label class="f-label">Upprepning</label>
                 <select class="select" name="recurrence" id="m-rec-sel">
                   ${Object.entries(REC_LABELS).map(([k,v]) => `<option value="${k}" ${rec === k ? 'selected' : ''}>${v}</option>`).join('')}
                 </select>
               </div>
-              <div class="f-group" id="m-due-wrap" style="${showDue ? '' : 'display:none;'}">
-                <label class="f-label">Deadline (valfritt)</label>
-                <input class="input" id="routine-main-due" name="dueDate" type="date" value="${esc(due)}" />
-              </div>
+            </div>
+            <div class="f-group" id="m-due-wrap" style="${showDue ? '' : 'display:none;'}">
+              <label class="f-label">Deadline (valfritt)</label>
+              <input class="input" id="routine-main-due" name="dueDate" type="date" value="${esc(due)}" />
             </div>
             <div id="m-q-help" class="help-box" style="${rec === 'quarterly' ? '' : 'display:none;'}">
               <strong>Kvartalsvis:</strong> Med deadline blir uppgiften synlig 1 månad före och flyttas fram +3 månader vid avbockning.
             </div>
 
-            ${editorBlockHtml(true, 'Checklista (valfritt)')}
             <label class="check-opt">
               <input type="checkbox" name="saveAsTemplate" />
-              <span>Spara även checklista som ny rutinmall</span>
+              <span>Spara även delmålen som ny rutinmall</span>
             </label>
 
             <div class="modal-foot">
@@ -1374,6 +1768,7 @@
           </form>
         `);
         renderEditorList(true);
+        requestAnimationFrame(resetModalScroll);
       }
 
       function openPickRoutineModal(prefillDate) {
@@ -1383,7 +1778,7 @@
             ${state.routineTemplates.map(rt => `
               <button class="choice-card" data-action="open-start-routine" data-id="${esc(rt.id)}" data-date="${esc(d)}">
                 <div class="choice-title">${esc(rt.name)}</div>
-                <div class="choice-sub">${rt.items.length} punkter</div>
+                <div class="choice-sub">${rt.items.length} delmål</div>
               </button>
             `).join('')}
             <button class="choice-card" style="border-style:dashed;" data-action="goto-new-template">
@@ -1418,7 +1813,7 @@
                 <select class="select" name="memberId">${memberOpts(rt.defaultMemberId)}</select>
               </div>
             </div>
-            ${editorBlockHtml(true, 'Checklista för detta tillfälle')}
+            ${editorBlockHtml(true, 'Delmål för detta tillfälle')}
             <div class="modal-foot">
               <div></div>
               <div class="btn-row">
@@ -1429,8 +1824,9 @@
           </form>
         `);
         renderEditorList(true);
+        requestAnimationFrame(resetModalScroll);
         const inp = document.getElementById('start-routine-title');
-        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        if (inp) { inp.focus({ preventScroll: true }); inp.setSelectionRange(inp.value.length, inp.value.length); }
       }
 
       function openEditRoutineModal(id) {
@@ -1447,6 +1843,13 @@
               <label class="f-label">Namn</label>
               <input class="input" name="title" required value="${esc(t.title)}" />
             </div>
+            <div class="f-group">
+              <label class="f-label">Anteckning</label>
+              <textarea class="textarea" name="note" rows="2">${esc(t.note || '')}</textarea>
+            </div>
+
+            ${editorBlockHtml(true, 'Delmål & Dagar före')}
+
             <div class="f-row">
               <div class="f-group">
                 <label class="f-label">Deadline</label>
@@ -1457,26 +1860,21 @@
                 <select class="select" name="memberId">${memberOpts(t.memberId)}</select>
               </div>
             </div>
-            <div class="f-group">
-              <label class="f-label">Anteckning</label>
-              <textarea class="textarea" name="note" rows="2">${esc(t.note || '')}</textarea>
-            </div>
             ${tpl ? `
               <div class="tpl-box">
                 <span style="font-size:13px;">Kopplad mall: <strong>${esc(tpl.name)}</strong></span>
                 <button type="button" class="btn btn-sm btn-secondary" data-action="open-template" data-id="${esc(tpl.id)}">Redigera mall: ${esc(tpl.name)}</button>
               </div>
             ` : ''}
-            ${editorBlockHtml(true, 'Checklista & Dagar före')}
             ${tpl ? `
               <label class="check-opt">
                 <input type="checkbox" name="updateTemplate" />
-                <span>Uppdatera även rutinmallen med denna checklista</span>
+                <span>Uppdatera även rutinmallen med dessa delmål</span>
               </label>
             ` : `
               <label class="check-opt">
                 <input type="checkbox" name="saveAsTemplate" />
-                <span>Spara denna checklista som ny rutinmall</span>
+                <span>Spara dessa delmål som ny rutinmall</span>
               </label>
             `}
             <div class="modal-foot">
@@ -1489,6 +1887,7 @@
           </form>
         `);
         renderEditorList(true);
+        requestAnimationFrame(resetModalScroll);
       }
 
       function openTemplateModal(id) {
@@ -1510,11 +1909,11 @@
                 <select class="select" name="defaultMemberId">${memberOpts(rt ? rt.defaultMemberId : 'all')}</select>
               </div>
             </div>
-            ${editorBlockHtml(false, 'Checklista & Dagar före')}
+            ${editorBlockHtml(false, 'Delmål & Dagar före')}
             ${activeCount > 0 ? `
               <label class="check-opt">
                 <input type="checkbox" name="syncActive" />
-                <span>Synka även checklista till aktiva rutiner (bevarar avbockade)</span>
+                <span>Synka även delmål till aktiva rutiner (bevarar avbockade)</span>
               </label>
             ` : ''}
             <div class="modal-foot">
@@ -1527,6 +1926,7 @@
           </form>
         `);
         renderEditorList(false);
+        requestAnimationFrame(resetModalScroll);
       }
 
       function openProjectModal(id, prefillDate) {
@@ -1570,6 +1970,9 @@
         const w = id ? state.wheel.find(x => x.id === id) : null;
         const parsed = prefillDate ? parseDate(prefillDate) : null;
         const mSel = w ? w.month : (Number(prefillMonth) || (parsed ? parsed.getMonth() + 1 : (new Date().getMonth() + 1)));
+        const initialDate = w ? (w.date || '') : (prefillDate || '');
+        const minStart = getNearestUpcomingMonthStart(mSel);
+        const minAttr = (!initialDate || initialDate >= minStart) ? ' min="' + esc(minStart) + '"' : '';
         openModal(w ? 'Redigera årshjulspost' : 'Ny årshjulspost', `
           <form data-form="save-wheel" data-id="${esc(id || '')}">
             <div class="f-group">
@@ -1579,14 +1982,14 @@
             <div class="f-row">
               <div class="f-group">
                 <label class="f-label">Månad</label>
-                <select class="select" name="month">${MONTHS.map((m, i) => `<option value="${i + 1}" ${mSel === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select>
+                <select class="select" name="month" id="wheel-month-sel">${MONTHS.map((m, i) => `<option value="${i + 1}" ${mSel === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select>
               </div>
               <div class="f-group">
                 <label class="f-label">Exakt datum (valfritt)</label>
-                <input class="input" name="date" type="date" value="${esc(w ? w.date : (prefillDate || ''))}" />
+                <input class="input" name="date" id="wheel-date-input" type="date" value="${esc(initialDate)}"${minAttr} />
               </div>
             </div>
-            <div class="help-box">Lämnar du datum tomt sätts deadline automatiskt till sista dagen i vald månad.</div>
+            <div class="help-box" id="wheel-date-help">${esc(wheelDateHelpText(mSel))}</div>
             <div class="f-group">
               <label class="f-label">Ansvarig</label>
               <select class="select" name="memberId">${memberOpts(w ? w.memberId : 'all')}</select>
@@ -1626,138 +2029,188 @@
       }
 
       document.addEventListener('click', (e) => {
-        if (e.target.id === 'modal-bg') { closeModal(); return; }
-        const el = e.target.closest('[data-action]');
-        if (!el) return;
-        const a = el.dataset.action;
+        try {
+          if (e.target.id === 'modal-bg') { closeModal(); return; }
+          const el = e.target.closest('[data-action]');
+          if (!el) return;
+          const a = el.dataset.action;
 
-        if (a === 'close-modal') { closeModal(); return; }
-        if (a === 'tab') { ui.tab = el.dataset.tab; ui.highlightId = ''; ui.highlightSubId = ''; render(); return; }
-        if (a === 'jump') {
-          ui.tab = el.dataset.tab;
-          if (el.dataset.sub && ui.tab === 'tasks') ui.taskSub = el.dataset.sub;
-          if (el.dataset.tid) ui.expanded.add(el.dataset.tid);
-          ui.highlightId = el.dataset.hid || '';
-          ui.highlightSubId = el.dataset.subhid || '';
-          render();
-          const target = document.getElementById('item-' + (ui.highlightSubId || ui.highlightId));
-          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          setTimeout(() => { ui.highlightId = ''; ui.highlightSubId = ''; render(); }, 2400);
-          return;
-        }
-        if (a === 'toggle-inc-rec') { ui.incRec = !ui.incRec; render(); return; }
-        if (a === 'week-shift') { const d = Number(el.dataset.delta); ui.weekOffset = d === 0 ? 0 : ui.weekOffset + d; render(); return; }
-        if (a === 'open-new-choice') { openNewChoice(el.dataset.date); return; }
-
-        if (a === 'task-sub') { ui.taskSub = el.dataset.v; render(); return; }
-        if (a === 'f-tmember') { ui.tMember = el.dataset.v; render(); return; }
-        if (a === 'f-trec') { ui.tRec = el.dataset.v; render(); return; }
-        if (a === 'toggle-upcoming-q') { ui.showUpcomingQ = !ui.showUpcomingQ; render(); return; }
-        if (a === 'open-task') { openTaskModal(el.dataset.id, el.dataset.date); return; }
-        if (a === 'open-edit-routine') { openEditRoutineModal(el.dataset.id); return; }
-        if (a === 'open-pick-routine') { openPickRoutineModal(el.dataset.date); return; }
-        if (a === 'open-start-routine') { openStartRoutineModal(el.dataset.id, el.dataset.date); return; }
-        if (a === 'goto-new-template') { closeModal(); ui.tab = 'tasks'; ui.taskSub = 'routines'; render(); openTemplateModal(); return; }
-        if (a === 'open-template') { openTemplateModal(el.dataset.id); return; }
-        if (a === 'del-template') { state.routineTemplates = state.routineTemplates.filter(x => x.id !== el.dataset.id); save('Rutinmall borttagen'); return; }
-        if (a === 'toggle-expand') { const id = el.dataset.id; if (ui.expanded.has(id)) ui.expanded.delete(id); else ui.expanded.add(id); render(); return; }
-
-        if (a === 'ed-add') { addEditorItem(); return; }
-        if (a === 'ed-toggle') { const i = Number(el.dataset.idx); if (ui.edItems[i]) { ui.edItems[i].done = !ui.edItems[i].done; renderEditorList(edShowCalc()); } return; }
-        if (a === 'ed-move') {
-          const i = Number(el.dataset.idx), j = i + Number(el.dataset.dir);
-          if (j >= 0 && j < ui.edItems.length) { const tmp = ui.edItems[i]; ui.edItems[i] = ui.edItems[j]; ui.edItems[j] = tmp; renderEditorList(edShowCalc()); }
-          return;
-        }
-        if (a === 'ed-del') { ui.edItems.splice(Number(el.dataset.idx), 1); renderEditorList(edShowCalc()); return; }
-        if (a === 'ed-toggle-bulk') { const w = document.getElementById('cl-ed-bulk-wrap'); if (w) w.style.display = w.style.display === 'none' ? '' : 'none'; return; }
-        if (a === 'ed-apply-bulk') {
-          const ta = document.getElementById('cl-ed-bulk');
-          if (ta) {
-            ta.value.split('\n').map(s => s.trim()).filter(Boolean).forEach(text => ui.edItems.push({ id: uid('rc'), text, done: false, offsetDays: null }));
-            ta.value = '';
-            const w = document.getElementById('cl-ed-bulk-wrap');
-            if (w) w.style.display = 'none';
-            renderEditorList(edShowCalc());
-          }
-          return;
-        }
-
-        if (a === 'toggle-task') {
-          const t = state.tasks.find(x => x.id === el.dataset.id);
-          if (!t) return;
-          if (!t.isRoutine && t.recurrence === 'quarterly' && t.dueDate && !t.done) {
-            const nextDue = addMonths(t.dueDate, 3);
-            const reappear = addMonths(nextDue, -1);
-            t.prevDueDate = t.dueDate; t.dueDate = nextDue; t.done = false;
-            if (Array.isArray(t.checklist)) t.checklist.forEach(c => { c.done = false; c.dueDate = calcSubDueDate(nextDue, parseOffset(c.offsetDays)); });
-            save('Klar! Nästa deadline ' + nextDue + ' (synlig ' + reappear + ')');
+          if (a === 'close-modal') { closeModal(); return; }
+          if (a === 'tab') { ui.tab = el.dataset.tab; ui.filterOpen = false; ui.highlightId = ''; ui.highlightSubId = ''; render(); return; }
+          if (a === 'jump' || a === 'jump-from-modal') {
+            if (a === 'jump-from-modal') closeModal();
+            ui.tab = el.dataset.tab;
+            ui.filterOpen = false;
+            if (el.dataset.sub && ui.tab === 'tasks') ui.taskSub = el.dataset.sub;
+            if (el.dataset.tid) ui.expanded.add(el.dataset.tid);
+            ui.highlightId = el.dataset.hid || '';
+            ui.highlightSubId = el.dataset.subhid || '';
+            render();
+            const target = document.getElementById('item-' + (ui.highlightSubId || ui.highlightId));
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => { ui.highlightId = ''; ui.highlightSubId = ''; render(); }, 2400);
             return;
           }
-          t.done = !t.done;
-          if (Array.isArray(t.checklist) && t.checklist.length) t.checklist.forEach(c => { c.done = t.done; });
-          if (!t.isRoutine) t.completedPeriodKey = t.done ? getPeriodKey(t.recurrence) : null;
-          save(); return;
-        }
-        if (a === 'undo-quarterly') {
-          const t = state.tasks.find(x => x.id === el.dataset.id);
-          if (t && t.prevDueDate) {
-            t.dueDate = t.prevDueDate; t.prevDueDate = null; t.done = false;
-            if (Array.isArray(t.checklist)) t.checklist.forEach(c => { c.dueDate = calcSubDueDate(t.dueDate, parseOffset(c.offsetDays)); });
-            save('Kvartalsuppgift återställd');
+          if (a === 'toggle-show-all-next') { ui.showAllNext = !ui.showAllNext; render(); return; }
+          if (a === 'week-shift') { const d = Number(el.dataset.delta); ui.weekOffset = d === 0 ? 0 : ui.weekOffset + d; render(); return; }
+          if (a === 'month-shift') { const d = Number(el.dataset.delta); ui.monthOffset = d === 0 ? 0 : ui.monthOffset + d; render(); return; }
+          if (a === 'open-day') { openDayModal(el.dataset.date); return; }
+          if (a === 'open-new-choice') { openNewChoice(el.dataset.date); return; }
+          if (a === 'open-filter-modal') { openFilterModal(); return; }
+          if (a === 'set-fmember') { ui.fMember = el.dataset.v; render(); openFilterModal(); return; }
+          if (a === 'set-frec') { ui.fRec = el.dataset.v; render(); openFilterModal(); return; }
+          if (a === 'set-fstatus') { ui.fStatus = el.dataset.v; render(); openFilterModal(); return; }
+          if (a === 'clear-filter') {
+            const k = el.dataset.key;
+            if (k === 'fMember') ui.fMember = 'all';
+            else if (k === 'fRec') ui.fRec = 'all';
+            else if (k === 'fStatus') ui.fStatus = 'all';
+            else if (k === 'fShowDone') ui.fShowDone = true;
+            else if (k === 'incRec') ui.incRec = false;
+            render(); return;
           }
-          return;
-        }
-        if (a === 'toggle-rcheck') {
-          const t = state.tasks.find(x => x.id === el.dataset.tid);
-          const c = t && t.checklist.find(x => x.id === el.dataset.cid);
-          if (!c) return;
-          c.done = !c.done;
-          const allDone = t.checklist.length > 0 && t.checklist.every(x => x.done);
-          if (!t.isRoutine && t.recurrence === 'quarterly' && t.dueDate && allDone) {
-            const nextDue = addMonths(t.dueDate, 3);
-            const reappear = addMonths(nextDue, -1);
-            t.prevDueDate = t.dueDate; t.dueDate = nextDue; t.done = false;
-            t.checklist.forEach(it => { it.done = false; it.dueDate = calcSubDueDate(nextDue, parseOffset(it.offsetDays)); });
-            save('Alla punkter klara! Nästa deadline ' + nextDue + ' (synlig ' + reappear + ')');
+          if (a === 'clear-all-filters') {
+            ui.fMember = 'all'; ui.fRec = 'all'; ui.fStatus = 'all'; ui.fShowDone = true; ui.incRec = false;
+            render();
+            if (document.getElementById('modal-bg').classList.contains('open')) openFilterModal();
             return;
           }
-          t.done = allDone;
-          if (!t.isRoutine) t.completedPeriodKey = t.done ? getPeriodKey(t.recurrence) : null;
-          save(); return;
-        }
-        if (a === 'del-task') { state.tasks = state.tasks.filter(x => x.id !== el.dataset.id); closeModal(); save('Borttagen'); return; }
 
-        if (a === 'f-pstatus') { ui.pStatus = el.dataset.v; render(); return; }
-        if (a === 'f-pmember') { ui.pMember = el.dataset.v; render(); return; }
-        if (a === 'open-project') { openProjectModal(el.dataset.id, el.dataset.date); return; }
-        if (a === 'del-project') { state.projects = state.projects.filter(x => x.id !== el.dataset.id); save('Projekt borttaget'); return; }
-        if (a === 'toggle-step') {
-          const p = state.projects.find(x => x.id === el.dataset.pid);
-          const s = p && p.steps.find(x => x.id === el.dataset.sid);
-          if (s) { s.done = !s.done; save(); }
-          return;
-        }
-        if (a === 'del-step') {
-          const p = state.projects.find(x => x.id === el.dataset.pid);
-          if (p) { p.steps = p.steps.filter(x => x.id !== el.dataset.sid); save(); }
-          return;
-        }
+          if (a === 'task-sub') { ui.taskSub = el.dataset.v; render(); return; }
+          if (a === 'toggle-upcoming-q') { ui.showUpcomingQ = !ui.showUpcomingQ; render(); return; }
+          if (a === 'open-task') { openTaskModal(el.dataset.id, el.dataset.date); return; }
+          if (a === 'open-edit-routine') { openEditRoutineModal(el.dataset.id); return; }
+          if (a === 'open-pick-routine') { openPickRoutineModal(el.dataset.date); return; }
+          if (a === 'open-start-routine') { openStartRoutineModal(el.dataset.id, el.dataset.date); return; }
+          if (a === 'goto-new-template') { closeModal(); ui.tab = 'tasks'; ui.taskSub = 'routines'; render(); openTemplateModal(); return; }
+          if (a === 'open-template') { openTemplateModal(el.dataset.id); return; }
+          if (a === 'del-template') { state.routineTemplates = state.routineTemplates.filter(x => x.id !== el.dataset.id); save('Rutinmall borttagen'); return; }
+          if (a === 'del-tpl-item') {
+            const rt = state.routineTemplates.find(x => x.id === el.dataset.id);
+            if (rt) { rt.items = rt.items.filter(x => x.id !== el.dataset.iid); save(); }
+            return;
+          }
+          if (a === 'toggle-expand') { const id = el.dataset.id; if (ui.expanded.has(id)) ui.expanded.delete(id); else ui.expanded.add(id); render(); return; }
 
-        if (a === 'open-wheel') { openWheelModal(el.dataset.id, el.dataset.month, el.dataset.date); return; }
-        if (a === 'toggle-wheel') { const w = state.wheel.find(x => x.id === el.dataset.id); if (w) { w.done = !w.done; save(); } return; }
-        if (a === 'del-wheel') { state.wheel = state.wheel.filter(x => x.id !== el.dataset.id); save('Årshjulspost borttagen'); return; }
+          if (a === 'ed-add') { addEditorItem(); return; }
+          if (a === 'ed-toggle') { const i = Number(el.dataset.idx); if (ui.edItems[i]) { ui.edItems[i].done = !ui.edItems[i].done; renderEditorList(edShowCalc()); } return; }
+          if (a === 'ed-move') {
+            const i = Number(el.dataset.idx), j = i + Number(el.dataset.dir);
+            if (j >= 0 && j < ui.edItems.length) { const tmp = ui.edItems[i]; ui.edItems[i] = ui.edItems[j]; ui.edItems[j] = tmp; renderEditorList(edShowCalc()); }
+            return;
+          }
+          if (a === 'ed-del') { ui.edItems.splice(Number(el.dataset.idx), 1); renderEditorList(edShowCalc()); return; }
+          if (a === 'ed-toggle-bulk') { const w = document.getElementById('cl-ed-bulk-wrap'); if (w) w.style.display = w.style.display === 'none' ? '' : 'none'; return; }
+          if (a === 'ed-apply-bulk') {
+            const ta = document.getElementById('cl-ed-bulk');
+            if (ta) {
+              ta.value.split('\n').map(s => s.trim()).filter(Boolean).forEach(text => ui.edItems.push({ id: uid('rc'), text, done: false, offsetDays: null }));
+              ta.value = '';
+              const w = document.getElementById('cl-ed-bulk-wrap');
+              if (w) w.style.display = 'none';
+              renderEditorList(edShowCalc());
+            }
+            return;
+          }
 
-        if (a === 'del-member') { state.members = state.members.filter(x => x.id !== el.dataset.id); save('Medlem borttagen'); return; }
-        if (a === 'export-json') {
-          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url; link.download = 'familjehubben-v8-' + dateKey(new Date()) + '.json';
-          link.click(); URL.revokeObjectURL(url);
-          toast('Backup exporterad'); return;
+          if (a === 'toggle-task') {
+            const t = state.tasks.find(x => x.id === el.dataset.id);
+            if (!t) return;
+            if (!t.isRoutine && t.recurrence === 'quarterly' && t.dueDate && !t.done) {
+              const nextDue = addMonths(t.dueDate, 3);
+              const reappear = addMonths(nextDue, -1);
+              t.prevDueDate = t.dueDate; t.dueDate = nextDue; t.done = false;
+              if (Array.isArray(t.checklist)) t.checklist.forEach(c => { c.done = false; c.dueDate = calcSubDueDate(nextDue, parseOffset(c.offsetDays)); });
+              save('Klar! Nästa deadline ' + nextDue + ' (synlig ' + reappear + ')');
+              return;
+            }
+            t.done = !t.done;
+            if (Array.isArray(t.checklist) && t.checklist.length) t.checklist.forEach(c => { c.done = t.done; });
+            if (!t.isRoutine) t.completedPeriodKey = t.done ? getPeriodKey(t.recurrence) : null;
+            save(); return;
+          }
+          if (a === 'undo-quarterly') {
+            const t = state.tasks.find(x => x.id === el.dataset.id);
+            if (t && t.prevDueDate) {
+              t.dueDate = t.prevDueDate; t.prevDueDate = null; t.done = false;
+              if (Array.isArray(t.checklist)) t.checklist.forEach(c => { c.dueDate = calcSubDueDate(t.dueDate, parseOffset(c.offsetDays)); });
+              save('Kvartalsuppgift återställd');
+            }
+            return;
+          }
+          if (a === 'toggle-rcheck') {
+            const t = state.tasks.find(x => x.id === el.dataset.tid);
+            const c = t && t.checklist.find(x => x.id === el.dataset.cid);
+            if (!c) return;
+            c.done = !c.done;
+            const allDone = t.checklist.length > 0 && t.checklist.every(x => x.done);
+            if (!t.isRoutine && t.recurrence === 'quarterly' && t.dueDate && allDone) {
+              const nextDue = addMonths(t.dueDate, 3);
+              const reappear = addMonths(nextDue, -1);
+              t.prevDueDate = t.dueDate; t.dueDate = nextDue; t.done = false;
+              t.checklist.forEach(it => { it.done = false; it.dueDate = calcSubDueDate(nextDue, parseOffset(it.offsetDays)); });
+              save('Alla delmål klara! Nästa deadline ' + nextDue + ' (synlig ' + reappear + ')');
+              return;
+            }
+            t.done = allDone;
+            if (!t.isRoutine) t.completedPeriodKey = t.done ? getPeriodKey(t.recurrence) : null;
+            save(); return;
+          }
+          if (a === 'del-rcheck') {
+            const t = state.tasks.find(x => x.id === el.dataset.tid);
+            if (!t || !Array.isArray(t.checklist)) return;
+            t.checklist = t.checklist.filter(x => x.id !== el.dataset.cid);
+            if (t.checklist.length > 0 && t.checklist.every(x => x.done)) {
+              if (!t.isRoutine && t.recurrence === 'quarterly' && t.dueDate) {
+                const nextDue = addMonths(t.dueDate, 3);
+                const reappear = addMonths(nextDue, -1);
+                t.prevDueDate = t.dueDate; t.dueDate = nextDue; t.done = false;
+                t.checklist.forEach(it => { it.done = false; it.dueDate = calcSubDueDate(nextDue, parseOffset(it.offsetDays)); });
+                save('Alla delmål klara! Nästa deadline ' + nextDue + ' (synlig ' + reappear + ')');
+                return;
+              }
+              t.done = true;
+              if (!t.isRoutine) t.completedPeriodKey = getPeriodKey(t.recurrence);
+            } else {
+              t.done = false;
+              if (!t.isRoutine) t.completedPeriodKey = null;
+            }
+            save(); return;
+          }
+          if (a === 'del-task') { state.tasks = state.tasks.filter(x => x.id !== el.dataset.id); closeModal(); save('Borttagen'); return; }
+
+          if (a === 'open-project') { openProjectModal(el.dataset.id, el.dataset.date); return; }
+          if (a === 'del-project') { state.projects = state.projects.filter(x => x.id !== el.dataset.id); save('Projekt borttaget'); return; }
+          if (a === 'open-step') { openStepModal(el.dataset.pid, el.dataset.sid); return; }
+          if (a === 'toggle-step') {
+            const p = state.projects.find(x => x.id === el.dataset.pid);
+            const s = p && p.steps.find(x => x.id === el.dataset.sid);
+            if (s) { s.done = !s.done; save(); }
+            return;
+          }
+          if (a === 'del-step') {
+            const p = state.projects.find(x => x.id === el.dataset.pid);
+            if (p) { p.steps = p.steps.filter(x => x.id !== el.dataset.sid); closeModal(); save('Delmål borttaget'); }
+            return;
+          }
+
+          if (a === 'open-wheel') { openWheelModal(el.dataset.id, el.dataset.month, el.dataset.date); return; }
+          if (a === 'toggle-wheel') { const w = state.wheel.find(x => x.id === el.dataset.id); if (w) { w.done = !w.done; save(); } return; }
+          if (a === 'del-wheel') { state.wheel = state.wheel.filter(x => x.id !== el.dataset.id); save('Årshjulspost borttagen'); return; }
+
+          if (a === 'del-member') { state.members = state.members.filter(x => x.id !== el.dataset.id); save('Medlem borttagen'); return; }
+          if (a === 'export-json') {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url; link.download = 'familjehubben-v8-' + dateKey(new Date()) + '.json';
+            link.click(); URL.revokeObjectURL(url);
+            toast('Backup exporterad'); return;
+          }
+          if (a === 'load-sample') { state = createSampleData(); save('Exempeldata laddad'); return; }
+        } catch (err) {
+          showFatal(err && err.message ? err.message : err);
         }
-        if (a === 'load-sample') { state = createSampleData(); save('Exempeldata laddad'); return; }
       });
 
       document.addEventListener('input', (e) => {
@@ -1780,13 +2233,50 @@
         const t = e.target;
         if (!t) return;
         if (t.id === 'routine-main-due') { ui.edMainDue = t.value; refreshEditorCalcs(); return; }
-        if (t.dataset && t.dataset.action === 'toggle-tshow') { ui.tShowDone = t.checked; render(); return; }
+        if (t.dataset && t.dataset.action === 'toggle-fshowdone') { ui.fShowDone = t.checked; render(); return; }
+        if (t.dataset && t.dataset.action === 'toggle-inc-rec-chk') { ui.incRec = t.checked; render(); return; }
         if (t.id === 'm-rec-sel') {
           const v = t.value;
           const dw = document.getElementById('m-due-wrap');
           const qh = document.getElementById('m-q-help');
           if (dw) dw.style.display = (v === 'none' || v === 'quarterly') ? '' : 'none';
           if (qh) qh.style.display = v === 'quarterly' ? '' : 'none';
+          return;
+        }
+        if (t.id === 'wheel-month-sel') {
+          const mNum = Number(t.value) || 1;
+          const minStart = getNearestUpcomingMonthStart(mNum);
+          const dateInp = document.getElementById('wheel-date-input');
+          const helpEl = document.getElementById('wheel-date-help');
+          if (dateInp) {
+            if (dateInp.value) {
+              const parsed = parseDate(dateInp.value);
+              if (!parsed || (parsed.getMonth() + 1) !== mNum) dateInp.value = '';
+            }
+            if (!dateInp.value || dateInp.value >= minStart) dateInp.min = minStart;
+            else dateInp.removeAttribute('min');
+          }
+          if (helpEl) helpEl.textContent = wheelDateHelpText(mNum);
+          return;
+        }
+        if (t.id === 'wheel-date-input') {
+          const monthSel = document.getElementById('wheel-month-sel');
+          const helpEl = document.getElementById('wheel-date-help');
+          if (t.value) {
+            const parsed = parseDate(t.value);
+            if (parsed) {
+              const mNum = parsed.getMonth() + 1;
+              if (monthSel) monthSel.value = String(mNum);
+              const minStart = getNearestUpcomingMonthStart(mNum);
+              if (t.value >= minStart) t.min = minStart;
+              else t.removeAttribute('min');
+              if (helpEl) helpEl.textContent = wheelDateHelpText(mNum);
+            }
+          } else {
+            const mNum = monthSel ? (Number(monthSel.value) || 1) : (new Date().getMonth() + 1);
+            t.min = getNearestUpcomingMonthStart(mNum);
+            if (helpEl) helpEl.textContent = wheelDateHelpText(mNum);
+          }
           return;
         }
         if (t.id === 'import-json' && t.files && t.files[0]) {
@@ -1800,6 +2290,10 @@
       });
 
       document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.getElementById('modal-bg').classList.contains('open')) {
+          closeModal();
+          return;
+        }
         if (e.key === 'Enter' && e.target && (e.target.id === 'cl-ed-new' || e.target.id === 'cl-ed-new-off')) {
           e.preventDefault(); addEditorItem();
         } else if (e.key === 'Enter' && e.target && e.target.dataset && e.target.dataset.edIdx != null) {
@@ -1827,7 +2321,7 @@
           const memberId = String(fd.get('memberId') || 'all');
           const obj = {
             id: ex ? ex.id : uid('t'), title, note: String(fd.get('note') || '').trim(),
-            memberId, priority: String(fd.get('priority') || 'Normal'), recurrence: rec, dueDate: due,
+            memberId, priority: 'Normal', recurrence: rec, dueDate: due,
             done: allDone,
             completedPeriodKey: allDone ? (ex && ex.completedPeriodKey ? ex.completedPeriodKey : getPeriodKey(rec)) : null,
             prevDueDate: (ex && due === ex.dueDate) ? ex.prevDueDate : null,
@@ -1910,7 +2404,37 @@
         } else if (type === 'add-step') {
           const p = state.projects.find(x => x.id === f.dataset.pid);
           const text = String(fd.get('text') || '').trim();
-          if (p && text) { p.steps.push({ id: uid('s'), text, done: false }); save(); }
+          if (p && text) { p.steps.push({ id: uid('s'), text, done: false, note: '', dueDate: '', memberId: 'all' }); save(); }
+        } else if (type === 'save-step') {
+          const p = state.projects.find(x => x.id === f.dataset.pid);
+          if (!p) return;
+          const sid = f.dataset.sid;
+          const ex = sid ? (p.steps || []).find(x => x.id === sid) : null;
+          const obj = {
+            id: ex ? ex.id : uid('s'),
+            text: String(fd.get('text') || '').trim(),
+            note: String(fd.get('note') || '').trim(),
+            memberId: String(fd.get('memberId') || 'all'),
+            dueDate: String(fd.get('dueDate') || ''),
+            done: ex ? Boolean(fd.get('done')) : false
+          };
+          if (!obj.text) return;
+          if (ex) Object.assign(ex, obj); else p.steps.push(obj);
+          closeModal(); save(ex ? 'Delmål sparat' : 'Delmål skapat');
+        } else if (type === 'add-rcheck') {
+          const t = state.tasks.find(x => x.id === f.dataset.tid);
+          const text = String(fd.get('text') || '').trim();
+          if (t && text) {
+            if (!Array.isArray(t.checklist)) t.checklist = [];
+            t.checklist.push({ id: uid('rc'), text, done: false, offsetDays: null, dueDate: '' });
+            t.done = false;
+            if (!t.isRoutine) t.completedPeriodKey = null;
+            save();
+          }
+        } else if (type === 'add-tpl-item') {
+          const rt = state.routineTemplates.find(x => x.id === f.dataset.id);
+          const text = String(fd.get('text') || '').trim();
+          if (rt && text) { rt.items.push({ id: uid('ri'), text, offsetDays: null }); save(); }
         } else if (type === 'save-wheel') {
           const ex = f.dataset.id ? state.wheel.find(x => x.id === f.dataset.id) : null;
           const obj = {
