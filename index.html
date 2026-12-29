@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Familjehubben</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --card: #ffffff;
+      --subtle: #efece4;
+      --border: #e5e0d5;
+      --border-strong: #cfc8b8;
+      --ink: #232625;
+      --muted: #6b6e6c;
+      --accent: #2f5d50;
+      --accent-hover: #24493f;
+      --accent-soft: #eaf1ee;
+      --danger: #b42318;
+      --danger-bg: #fdeceb;
+      --danger-border: #f8c9c5;
+      --r-sm: 8px;
+      --r-md: 12px;
+      --r-lg: 16px;
+      --r-full: 999px;
+      --shadow: 0 1px 3px rgba(35, 38, 37, 0.06);
+      --sidebar-w: 232px;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--font); font-size: 15px; line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; padding: 0; }
+
+    /* Layout */
+    .shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: var(--sidebar-w); background: var(--card); border-right: 1px solid var(--border);
+      position: fixed; inset: 0 auto 0 0; display: flex; flex-direction: column; padding: 18px 14px; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: #fff;
+      display: grid; place-items: center; font-weight: 700; font-size: 16px; flex-shrink: 0;
+    }
+    .brand-name { font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px;
+      border-radius: var(--r-md); font-weight: 500; color: var(--muted); text-align: left;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn:hover { background: var(--subtle); color: var(--ink); }
+    .nav-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .sidebar-foot { font-size: 12px; color: var(--muted); padding: 10px 8px 0; border-top: 1px solid var(--border); }
+
+    .main-wrap { margin-left: var(--sidebar-w); flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .mob-head {
+      display: none; align-items: center; justify-content: space-between;
+      background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 16px;
+      position: sticky; top: 0; z-index: 15;
+    }
+    .main { max-width: 960px; width: 100%; margin: 0 auto; padding: 24px 22px 48px; }
+    .mob-nav {
+      display: none; position: fixed; inset: auto 0 0 0; background: var(--card);
+      border-top: 1px solid var(--border); z-index: 25; padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    }
+    .mob-nav-inner { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+    .mob-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px;
+      border-radius: var(--r-sm); font-size: 11px; color: var(--muted); font-weight: 500;
+    }
+    .mob-btn.active { color: var(--accent); font-weight: 600; background: var(--accent-soft); }
+
+    @media (max-width: 820px) {
+      .sidebar { display: none; }
+      .main-wrap { margin-left: 0; }
+      .mob-head { display: flex; }
+      .mob-nav { display: block; }
+      .main { padding: 16px 14px 86px; }
+    }
+
+    /* Rubriker & Knappar */
+    .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .page-title { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .week-badge { font-size: 14px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 3px 10px; border-radius: var(--r-full); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: var(--r-md); font-weight: 600; font-size: 14px;
+      transition: background 0.15s, border-color 0.15s; white-space: nowrap;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--card); color: var(--ink); border: 1px solid var(--border-strong); }
+    .btn-secondary:hover { background: var(--subtle); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+    .btn-sm { padding: 6px 10px; font-size: 13px; border-radius: var(--r-sm); }
+    .btn-icon {
+      width: 30px; height: 30px; border-radius: var(--r-sm); display: inline-grid; place-items: center;
+      color: var(--muted); flex-shrink: 0;
+    }
+    .btn-icon:hover { background: var(--subtle); color: var(--ink); }
+    .btn-icon.danger:hover { background: var(--danger-bg); color: var(--danger); }
+
+    /* Kort, Piller & Flikar */
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg);
+      padding: 16px; box-shadow: var(--shadow);
+    }
+    .card + .card { margin-top: 12px; }
+    .highlight { outline: 2px solid var(--accent); outline-offset: 2px; background: var(--accent-soft) !important; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px;
+      border-radius: var(--r-full); font-size: 12px; font-weight: 600; line-height: 1.4;
+      border: 1px solid transparent; white-space: nowrap;
+    }
+    .pill-countdown { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+    .pill-src { background: var(--subtle); color: var(--ink); border-color: var(--border); }
+    .pill-src-routine { background: var(--accent-soft); color: var(--accent); border-color: #c7ddd5; }
+    .pill-offset { background: var(--subtle); color: var(--muted); border-color: var(--border); font-weight: 500; }
+    .pill-rec { background: var(--accent-soft); color: var(--accent); border-color: #c7ddd5; }
+    .pill-prio-Hög { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+    .pill-prio-Låg { background: var(--subtle); color: var(--muted); border-color: var(--border); }
+
+    .subtabs { display: inline-flex; background: var(--subtle); padding: 4px; border-radius: var(--r-md); gap: 4px; margin-bottom: 16px; }
+    .subtab { padding: 7px 14px; border-radius: var(--r-sm); font-size: 14px; font-weight: 600; color: var(--muted); }
+    .subtab.active { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 14px; }
+    .chip {
+      padding: 6px 11px; border-radius: var(--r-full); font-size: 13px; font-weight: 500;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .chip-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); padding: 4px 8px; cursor: pointer; }
+
+    /* Näst på tur */
+    .next-card { margin-bottom: 16px; }
+    .next-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .next-title { font-size: 16px; font-weight: 700; margin: 0; }
+    .next-list { display: flex; flex-direction: column; gap: 8px; }
+    .next-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: var(--r-md); background: var(--bg); border: 1px solid var(--border);
+      text-align: left; width: 100%; transition: border-color 0.15s;
+    }
+    .next-row:hover { border-color: var(--accent); }
+    .next-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+    .next-top { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .next-name { font-weight: 600; color: var(--ink); }
+    .next-sub { font-size: 12px; color: var(--muted); }
+    .next-date { font-size: 13px; color: var(--muted); font-weight: 500; white-space: nowrap; }
+
+    /* Veckokalender */
+    .cal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    @media (max-width: 820px) { .cal-grid { grid-template-columns: 1fr; } }
+    .day-col {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md);
+      padding: 10px; min-height: 115px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .day-col.today { border-color: var(--accent); background: var(--accent-soft); }
+    .day-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .day-name { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .day-col.today .day-name { color: var(--accent); }
+    .day-add { width: 24px; height: 24px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); font-weight: 700; color: var(--accent); }
+    .day-add:hover { background: var(--accent); color: #fff; }
+    .cal-item {
+      font-size: 12px; padding: 6px 8px; border-radius: 8px; background: var(--card);
+      border: 1px solid var(--border); text-align: left; width: 100%;
+    }
+    .cal-item:hover { border-color: var(--accent); }
+    .cal-item-sub { border-left: 3px solid var(--accent); }
+
+    /* Uppgifter, Rutiner, Projekt */
+    .item-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg);
+      padding: 13px 15px; box-shadow: var(--shadow); margin-bottom: 10px;
+    }
+    .item-card.done { opacity: 0.65; }
+    .item-card.done .item-title { text-decoration: line-through; color: var(--muted); }
+    .item-row { display: flex; align-items: flex-start; gap: 11px; }
+    .chk {
+      width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--border-strong);
+      display: grid; place-items: center; flex-shrink: 0; margin-top: 1px; background: #fff; font-size: 13px;
+    }
+    .chk.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .item-body { flex: 1; min-width: 0; }
+    .item-title { font-weight: 600; font-size: 15px; word-break: break-word; }
+    .item-note { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--muted); }
+
+    .progress { height: 6px; background: var(--subtle); border-radius: var(--r-full); overflow: hidden; margin: 8px 0; }
+    .progress-bar { height: 100%; background: var(--accent); border-radius: var(--r-full); transition: width 0.2s; }
+
+    .sub-list { margin: 10px 0 0 33px; padding-top: 10px; border-top: 1px solid var(--subtle); display: flex; flex-direction: column; gap: 7px; }
+    .sub-row { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 3px 6px; border-radius: var(--r-sm); }
+    .sub-row.done .sub-txt { text-decoration: line-through; color: var(--muted); }
+    .sub-due { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+    .upcoming-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg); margin-top: 18px; overflow: hidden; }
+    .upcoming-head { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; font-weight: 600; font-size: 14px; }
+    .upcoming-head:hover { background: var(--bg); }
+    .upcoming-body { padding: 0 16px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .upcoming-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: var(--r-md); background: var(--bg); border: 1px solid var(--border);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* Modal & Formulär */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(35, 38, 37, 0.45); display: none;
+      align-items: center; justify-content: center; padding: 14px; z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--card); border-radius: var(--r-lg); max-width: 560px; width: 100%;
+      max-height: 90vh; overflow-y: auto; padding: 20px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+    }
+    @media (max-width: 520px) {
+      .modal-bg { padding: 8px; }
+      .modal { padding: 16px 14px; }
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .modal-title { margin: 0; font-size: 18px; font-weight: 700; }
+    .f-group { margin-bottom: 12px; }
+    .f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 480px) { .f-row { grid-template-columns: 1fr; } }
+    .f-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--ink); }
+    .input, .select, .textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border-strong); border-radius: var(--r-sm);
+      background: #fff; font-size: 14px;
+    }
+    .textarea { min-height: 68px; resize: vertical; }
+    .modal-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .help-box { font-size: 12px; color: var(--accent); background: var(--accent-soft); padding: 8px 10px; border-radius: var(--r-sm); margin-bottom: 10px; }
+
+    .choice-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .choice-card {
+      padding: 14px; border-radius: var(--r-md); border: 1px solid var(--border-strong);
+      background: var(--bg); text-align: left; transition: border-color 0.15s, background 0.15s;
+    }
+    .choice-card:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .choice-title { font-weight: 700; font-size: 15px; color: var(--ink); }
+    .choice-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    /* Mobilvänlig Checklista-editor */
+    .cl-ed { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .cl-ed-row {
+      display: flex; flex-direction: column; gap: 6px;
+      padding: 8px; border-radius: var(--r-sm); background: var(--bg); border: 1px solid var(--border);
+    }
+    .cl-ed-top { display: flex; align-items: flex-start; gap: 8px; width: 100%; }
+    .cl-ed-top .chk { margin-top: 6px; }
+    .cl-ed-row .inp-txt {
+      flex: 1; width: 100%; min-width: 0; padding: 7px 9px; font-size: 14px; line-height: 1.35;
+      resize: none; overflow: hidden; min-height: 36px; display: block;
+    }
+    .cl-ed-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .cl-ed-off-wrap { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+    .cl-ed-row .inp-off { width: 56px; flex-shrink: 0; padding: 4px 6px; font-size: 13px; text-align: center; }
+    .cl-ed-calc { font-size: 12px; color: var(--accent); font-weight: 600; white-space: nowrap; }
+    .cl-ed-acts { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
+    .cl-ed-acts .btn-icon { width: 28px; height: 28px; }
+    .cl-ed-add { display: flex; gap: 6px; margin-top: 6px; align-items: center; }
+    .cl-ed-add .inp-txt { flex: 1; min-width: 0; padding: 8px 10px; font-size: 14px; }
+    .cl-ed-add .inp-off { width: 64px; flex-shrink: 0; padding: 8px 4px; font-size: 13px; text-align: center; }
+
+    .tpl-box {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: var(--r-sm); background: var(--bg); border: 1px solid var(--border);
+      margin: 10px 0;
+    }
+    .check-opt {
+      display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--ink);
+      padding: 8px 10px; border-radius: var(--r-sm); background: var(--accent-soft); cursor: pointer;
+      margin-top: 10px;
+    }
+    .check-opt input { margin-top: 2px; }
+
+    /* Toast & Felruta */
+    .toast {
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
+      background: var(--ink); color: #fff; padding: 10px 16px; border-radius: var(--r-full);
+      font-size: 13px; font-weight: 500; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 60;
+      max-width: 92vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    @media (max-width: 820px) { .toast { bottom: 76px; } }
+
+    .fatal-box {
+      max-width: 560px; margin: 40px auto; padding: 20px; border-radius: var(--r-lg);
+      background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger);
+    }
+    .empty { text-align: center; padding: 24px 14px; color: var(--muted); font-size: 14px; }
+  </style>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#2B5343">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+</head>
+<body>
+  <div id="app"></div>
+  <div class="modal-bg" id="modal-bg" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title" id="modal-title"></h2>
+        <button class="btn-icon" data-action="close-modal" aria-label="Stäng">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================
+      // 1. GLOBAL FELHANTERING & KONSTANTER
+      // =========================================================
+      const STORAGE_KEY = 'familjehubben_data';
+      const MONTHS = ['Januari','Februari','Mars','April','Maj','Juni','Juli','Augusti','September','Oktober','November','December'];
+      const MONTHS_SHORT = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+      const DAYS = ['Mån','Tis','Ons','Tor','Fre','Lör','Sön'];
+      const STATUSES = ['Planeras', 'Pågår', 'Klar'];
+      const REC_LABELS = { none: 'Ingen', weekly: 'Veckovis', monthly: 'Månadsvis', quarterly: 'Kvartalsvis', yearly: 'Årlig' };
+      const COLORS = ['#2f5d50', '#b45309', '#1d4ed8', '#7e22ce', '#be123c', '#0f766e'];
+      const NAV = [
+        { id: 'overview', label: 'Översikt', ico: '⌂' },
+        { id: 'tasks', label: 'Uppgifter', ico: '✓' },
+        { id: 'projects', label: 'Projekt', ico: '◫' },
+        { id: 'wheel', label: 'Årshjul', ico: '◎' },
+        { id: 'settings', label: 'Inställningar', ico: '⚙' }
+      ];
+
+      function showFatal(msg) {
+        const root = document.getElementById('app');
+        if (!root) return;
+        root.innerHTML =
+          '<div class="fatal-box">' +
+          '<h2 style="margin-top:0;">Ett oväntat fel uppstod</h2>' +
+          '<p style="font-size:13px;word-break:break-word;">' + esc(String(msg || 'Okänt fel')) + '</p>' +
+          '<button id="fatal-reset" class="btn btn-danger" style="margin-top:10px;">Återställ appdata & ladda om</button>' +
+          '</div>';
+        const btn = document.getElementById('fatal-reset');
+        if (btn) btn.addEventListener('click', function () {
+          try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+          location.reload();
+        });
+      }
+      window.onerror = function (msg) { showFatal(msg); return true; };
+
+      // =========================================================
+      // 2. HJÄLPFUNKTIONER (DATUM, PERIODER, LAGRING)
+      // =========================================================
+      let memStore = null;
+      function readStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (_) {}
+        return memStore;
+      }
+      function writeStorage(obj) {
+        memStore = obj;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(obj)); } catch (_) {}
+      }
+
+      function uid(p) { return (p || 'id') + '_' + Math.random().toString(36).slice(2, 9); }
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function pad2(n) { return String(n).padStart(2, '0'); }
+      function dateKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+      function parseDate(str) {
+        if (!str || typeof str !== 'string') return null;
+        const p = str.split('-').map(Number);
+        if (p.length !== 3 || p.some(isNaN)) return null;
+        return new Date(p[0], p[1] - 1, p[2]);
+      }
+      function addDays(d, n) { const r = new Date(d.getFullYear(), d.getMonth(), d.getDate()); r.setDate(r.getDate() + n); return r; }
+      function addMonths(dk, m) {
+        const d = parseDate(dk);
+        if (!d) return '';
+        const day = d.getDate();
+        const t = new Date(d.getFullYear(), d.getMonth() + m, 1);
+        const last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+        t.setDate(Math.min(day, last));
+        return dateKey(t);
+      }
+      function shortDate(dk) {
+        const d = parseDate(dk);
+        return d ? d.getDate() + ' ' + MONTHS_SHORT[d.getMonth()] : '';
+      }
+      function parseOffset(v) {
+        if (v === '' || v == null) return null;
+        const n = Number(v);
+        return Number.isFinite(n) && n >= 0 ? Math.floor(n) : null;
+      }
+      function offsetLabel(off) {
+        if (off === null) return '';
+        return off === 0 ? 'samma dag' : off + ' d före';
+      }
+      function calcSubDueDate(mainDue, off) {
+        if (!mainDue || off === null) return '';
+        const d = parseDate(mainDue);
+        return d ? dateKey(addDays(d, -off)) : '';
+      }
+      function getMonday(d) {
+        const r = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        const day = r.getDay() || 7;
+        r.setDate(r.getDate() - (day - 1));
+        return r;
+      }
+      function getISOWeek(d) {
+        const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+        const dn = t.getUTCDay() || 7;
+        t.setUTCDate(t.getUTCDate() + 4 - dn);
+        const ys = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+        return { week: Math.ceil((((t - ys) / 86400000) + 1) / 7), year: t.getUTCFullYear() };
+      }
+      function getPeriodKey(rec, now) {
+        const d = now || new Date();
+        if (rec === 'weekly') { const w = getISOWeek(d); return w.year + '-W' + pad2(w.week); }
+        if (rec === 'monthly') return d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+        if (rec === 'quarterly') return d.getFullYear() + '-Q' + (Math.floor(d.getMonth() / 3) + 1);
+        if (rec === 'yearly') return String(d.getFullYear());
+        return null;
+      }
+      function getNextResetDateKey(rec, now) {
+        const d = now || new Date();
+        if (rec === 'weekly') return dateKey(addDays(getMonday(d), 7));
+        if (rec === 'monthly') return dateKey(new Date(d.getFullYear(), d.getMonth() + 1, 1));
+        if (rec === 'quarterly') return dateKey(new Date(d.getFullYear(), (Math.floor(d.getMonth() / 3) + 1) * 3, 1));
+        if (rec === 'yearly') return dateKey(new Date(d.getFullYear() + 1, 0, 1));
+        return '';
+      }
+      function getCountdown(dk) {
+        const t = parseDate(dk);
+        if (!t) return null;
+        const n = new Date();
+        const today = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+        const diff = Math.round((t - today) / 86400000);
+        if (diff < 0) return { diff, overdue: true, text: Math.abs(diff) + ' d sen' };
+        if (diff === 0) return { diff: 0, overdue: false, text: 'Idag' };
+        if (diff === 1) return { diff: 1, overdue: false, text: 'Imorgon' };
+        return { diff, overdue: false, text: 'Om ' + diff + ' d' };
+      }
+      function getWheelDeadline(w, now) {
+        if (w.date) return { dateKey: w.date, auto: false };
+        const d = now || new Date();
+        const todayStr = dateKey(d);
+        let yr = d.getFullYear();
+        let last = new Date(yr, w.month, 0);
+        if (dateKey(last) < todayStr) last = new Date(yr + 1, w.month, 0);
+        return { dateKey: dateKey(last), auto: true };
+      }
+      function isQuarterlyDormant(t, todayStr) {
+        if (t.isRoutine || t.recurrence !== 'quarterly' || !t.dueDate || t.done) return false;
+        const vis = addMonths(t.dueDate, -1);
+        return Boolean(vis && todayStr < vis);
+      }
+
+      // =========================================================
+      // 3. EXEMPELDATA & MIGRERING (SCHEMA v8)
+      // =========================================================
+      function createSampleData() {
+        const now = new Date();
+        const mCur = now.getMonth() + 1;
+        const mNext = (now.getMonth() + 1) % 12 + 1;
+        const mLater = (now.getMonth() + 3) % 12 + 1;
+        const routineDue = dateKey(addDays(now, 4));
+        const bikeDue = dateKey(addDays(now, 5));
+        const sommarItems = [
+          { id: 'ri_1', text: 'Kolla sophämtning & plocka in utemöbler', offsetDays: 3 },
+          { id: 'ri_2', text: 'Töm kyl & frys', offsetDays: 1 },
+          { id: 'ri_3', text: 'Stäng av huvudvattenkranen', offsetDays: 0 },
+          { id: 'ri_4', text: 'Sänk värmen till 12 grader', offsetDays: 0 }
+        ];
+        return {
+          schemaVersion: 8,
+          members: [
+            { id: 'm1', name: 'Per', color: '#2f5d50' },
+            { id: 'm2', name: 'Liza', color: '#b45309' }
+          ],
+          routineTemplates: [
+            { id: 'rt_sommar', name: 'Lämna sommarhuset', defaultMemberId: 'all', items: sommarItems },
+            {
+              id: 'rt_resa', name: 'Inför längre resa', defaultMemberId: 'all',
+              items: [
+                { id: uid('ri'), text: 'Be grannen ta in posten', offsetDays: 2 },
+                { id: uid('ri'), text: 'Vattna alla krukväxter', offsetDays: 0 }
+              ]
+            }
+          ],
+          tasks: [
+            {
+              id: uid('t'), title: 'Lämna sommarhuset december', note: 'Dubbelkolla elementen i gäststugan.',
+              memberId: 'all', priority: 'Normal', recurrence: 'none', dueDate: routineDue,
+              done: false, completedPeriodKey: null, prevDueDate: null, isRoutine: true, templateId: 'rt_sommar',
+              checklist: sommarItems.map(it => ({
+                id: uid('rc'), text: it.text, done: false, offsetDays: it.offsetDays,
+                dueDate: calcSubDueDate(routineDue, it.offsetDays)
+              }))
+            },
+            {
+              id: uid('t'), title: 'Göra i ordning cyklarna', note: 'Inför helgens utflykt',
+              memberId: 'm1', priority: 'Normal', recurrence: 'none', dueDate: bikeDue,
+              done: false, completedPeriodKey: null, prevDueDate: null, isRoutine: false, templateId: null,
+              checklist: [
+                { id: uid('rc'), text: 'Pumpa däck & kolla bromsar', done: false, offsetDays: 2, dueDate: calcSubDueDate(bikeDue, 2) },
+                { id: uid('rc'), text: 'Tvätta & smörj kedjor', done: false, offsetDays: 0, dueDate: calcSubDueDate(bikeDue, 0) }
+              ]
+            },
+            { id: uid('t'), title: 'Rensa golvbrunnar & vattenlås', note: 'Badrum & tvättstuga', memberId: 'm2', priority: 'Normal', recurrence: 'quarterly', dueDate: dateKey(addDays(now, 12)), done: false, completedPeriodKey: null, prevDueDate: null, isRoutine: false, checklist: [] },
+            { id: uid('t'), title: 'Byta filter i ventilationen', note: 'Beställ nya filter i god tid', memberId: 'all', priority: 'Normal', recurrence: 'quarterly', dueDate: dateKey(addDays(now, 70)), done: false, completedPeriodKey: null, prevDueDate: null, isRoutine: false, checklist: [] },
+            { id: uid('t'), title: 'Vattna blommor & återvinning', note: '', memberId: 'all', priority: 'Låg', recurrence: 'weekly', dueDate: '', done: false, completedPeriodKey: null, prevDueDate: null, isRoutine: false, checklist: [] }
+          ],
+          projects: [
+            {
+              id: uid('p'), title: 'Rensa & organisera hallen', description: 'Bättre förvaring för skor och jackor.',
+              status: 'Pågår', deadline: dateKey(addDays(now, 6)), memberId: 'all',
+              steps: [
+                { id: uid('s'), text: 'Rensa ur gamla skor', done: true },
+                { id: uid('s'), text: 'Köpa nya krokar', done: false },
+                { id: uid('s'), text: 'Montera skohylla', done: false }
+              ]
+            }
+          ],
+          wheel: [
+            { id: uid('w'), month: mCur, title: 'Gå igenom hemförsäkringen', date: '', memberId: 'all', note: 'Jämför villkor', done: false },
+            { id: uid('w'), month: mNext, title: 'Boka däckbyte', date: '', memberId: 'm1', note: '', done: false },
+            { id: uid('w'), month: mLater, title: 'Årlig kontroll av brandvarnare', date: dateKey(addDays(now, 95)), memberId: 'm2', note: 'Byt batterier vid behov', done: false }
+          ]
+        };
+      }
+
+      function normalizeTplItem(it) {
+        if (typeof it === 'string') return { id: uid('ri'), text: it, offsetDays: null };
+        return { id: it && it.id ? it.id : uid('ri'), text: String(it && it.text || ''), offsetDays: parseOffset(it && it.offsetDays) };
+      }
+
+      function normalize(raw) {
+        const d = raw && typeof raw === 'object' ? raw : createSampleData();
+        return {
+          schemaVersion: 8,
+          members: Array.isArray(d.members) ? d.members : [],
+          routineTemplates: Array.isArray(d.routineTemplates) ? d.routineTemplates.map(rt => ({
+            id: rt.id || uid('rt'),
+            name: String(rt.name || ''),
+            defaultMemberId: rt.defaultMemberId || 'all',
+            items: Array.isArray(rt.items) ? rt.items.map(normalizeTplItem).filter(x => x.text.trim()) : []
+          })) : [],
+          tasks: Array.isArray(d.tasks) ? d.tasks.map(t => {
+            const due = t.dueDate || '';
+            const cl = Array.isArray(t.checklist) ? t.checklist.map(c => {
+              const off = parseOffset(c.offsetDays);
+              const subDue = off !== null && due ? calcSubDueDate(due, off) : (c.dueDate || '');
+              return { id: c.id || uid('rc'), text: String(c.text || ''), done: Boolean(c.done), offsetDays: off, dueDate: subDue };
+            }) : [];
+            return {
+              ...t,
+              priority: t.priority || 'Normal',
+              recurrence: t.recurrence || 'none',
+              dueDate: due,
+              isRoutine: Boolean(t.isRoutine),
+              prevDueDate: t.prevDueDate || null,
+              checklist: cl
+            };
+          }) : [],
+          projects: Array.isArray(d.projects) ? d.projects.map(p => ({
+            ...p,
+            status: p.status === 'Klart' ? 'Klar' : (p.status || 'Pågår'),
+            deadline: p.deadline || p.targetDate || '',
+            steps: Array.isArray(p.steps) ? p.steps : []
+          })) : [],
+          wheel: Array.isArray(d.wheel) ? d.wheel.map(w => ({
+            ...w,
+            note: w.note || '',
+            month: Number(w.month) >= 1 && Number(w.month) <= 12 ? Number(w.month) : 1
+          })) : []
+        };
+      }
+
+      let state = normalize(readStorage());
+      const ui = {
+        tab: 'overview',
+        weekOffset: 0,
+        incRec: false,
+        taskSub: 'tasks',
+        tMember: 'all',
+        tRec: 'all',
+        tShowDone: true,
+        showUpcomingQ: true,
+        expanded: new Set(),
+        pStatus: 'all',
+        pMember: 'all',
+        highlightId: '',
+        highlightSubId: '',
+        edItems: [],
+        edShowDone: false,
+        edMainDue: ''
+      };
+
+      let toastTimer = null;
+      function toast(msg) {
+        if (!msg) return;
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+      }
+
+      function save(msg) {
+        writeStorage(state);
+        if (msg) toast(msg);
+        render();
+      }
+
+      // =========================================================
+      // 4. PERIODNOLLSTÄLLNING & DEADLINE-INSAMLING
+      // =========================================================
+      function checkResets(notify) {
+        const now = new Date();
+        let changed = 0;
+        state.tasks.forEach(t => {
+          if (t.isRoutine || !t.done || !t.recurrence || t.recurrence === 'none') return;
+          if (t.recurrence === 'quarterly' && t.dueDate) return;
+          const cur = getPeriodKey(t.recurrence, now);
+          if (t.completedPeriodKey && t.completedPeriodKey !== cur) {
+            t.done = false;
+            t.completedPeriodKey = null;
+            if (Array.isArray(t.checklist)) t.checklist.forEach(c => { c.done = false; });
+            changed++;
+          }
+        });
+        if (changed > 0) save(notify ? changed + ' återkommande uppgift(er) nollställdes' : '');
+      }
+
+      function memberPill(memberId) {
+        if (!memberId || memberId === 'all') return '';
+        const m = state.members.find(x => x.id === memberId);
+        if (!m) return '';
+        return '<span class="pill" style="background:' + esc(m.color) + '1a;color:' + esc(m.color) + ';border-color:' + esc(m.color) + '44;">' + esc(m.name) + '</span>';
+      }
+      function memberOpts(sel) {
+        return '<option value="all"' + (!sel || sel === 'all' ? ' selected' : '') + '>Alla</option>' +
+          state.members.map(m => '<option value="' + esc(m.id) + '"' + (sel === m.id ? ' selected' : '') + '>' + esc(m.name) + '</option>').join('');
+      }
+      function clStats(t) {
+        const list = Array.isArray(t.checklist) ? t.checklist : [];
+        return { done: list.filter(x => x.done).length, total: list.length };
+      }
+
+      function collectDeadlines(includeRecurring) {
+        const now = new Date();
+        const todayStr = dateKey(now);
+        const out = [];
+
+        state.tasks.forEach(t => {
+          if (t.done || isQuarterlyDormant(t, todayStr)) return;
+          const hasCl = Array.isArray(t.checklist) && t.checklist.length > 0;
+
+          if (t.isRoutine) {
+            if (t.dueDate) {
+              const st = clStats(t);
+              out.push({
+                tab: 'tasks', sub: 'tasks', hid: 'task-' + t.id, taskId: t.id,
+                src: 'Rutin ' + st.done + '/' + st.total, isRoutine: true,
+                title: t.title, subtext: '', memberId: t.memberId, dateKey: t.dueDate
+              });
+            }
+            (t.checklist || []).forEach(c => {
+              if (c.done) return;
+              const subDue = c.offsetDays !== null && t.dueDate ? calcSubDueDate(t.dueDate, c.offsetDays) : (c.dueDate || '');
+              if (!subDue) return;
+              const offTxt = c.offsetDays !== null ? ' (' + offsetLabel(c.offsetDays) + ')' : '';
+              out.push({
+                tab: 'tasks', sub: 'tasks', hid: 'task-' + t.id, subHid: 'rsub-' + c.id, taskId: t.id,
+                src: 'Rutindel', isRoutine: true, isSub: true,
+                title: c.text, subtext: 'Rutindel · ' + t.title + offTxt, calSub: t.title,
+                memberId: t.memberId, dateKey: subDue
+              });
+            });
+          } else {
+            const st = hasCl ? clStats(t) : null;
+            const taskSrc = hasCl ? ('Checklista ' + st.done + '/' + st.total) : 'Uppgift';
+            if ((t.recurrence === 'none' || t.recurrence === 'quarterly') && t.dueDate) {
+              out.push({ tab: 'tasks', sub: 'tasks', hid: 'task-' + t.id, taskId: hasCl ? t.id : '', src: taskSrc, title: t.title, memberId: t.memberId, dateKey: t.dueDate });
+            } else if (t.recurrence !== 'none' && includeRecurring) {
+              const dk = getNextResetDateKey(t.recurrence, now);
+              if (dk) out.push({ tab: 'tasks', sub: 'tasks', hid: 'task-' + t.id, taskId: hasCl ? t.id : '', src: '↻ ' + REC_LABELS[t.recurrence], title: t.title, memberId: t.memberId, dateKey: dk });
+            }
+            if (hasCl) {
+              t.checklist.forEach(c => {
+                if (c.done) return;
+                const subDue = c.offsetDays !== null && t.dueDate ? calcSubDueDate(t.dueDate, c.offsetDays) : (c.dueDate || '');
+                if (!subDue) return;
+                const offTxt = c.offsetDays !== null ? ' (' + offsetLabel(c.offsetDays) + ')' : '';
+                out.push({
+                  tab: 'tasks', sub: 'tasks', hid: 'task-' + t.id, subHid: 'rsub-' + c.id, taskId: t.id,
+                  src: 'Delpunkt', isRoutine: false, isSub: true,
+                  title: c.text, subtext: 'Delpunkt · ' + t.title + offTxt, calSub: t.title,
+                  memberId: t.memberId, dateKey: subDue
+                });
+              });
+            }
+          }
+        });
+
+        state.projects.forEach(p => {
+          if (p.status !== 'Klar' && p.deadline) {
+            out.push({ tab: 'projects', hid: 'proj-' + p.id, src: 'Projekt', title: p.title, memberId: p.memberId, dateKey: p.deadline });
+          }
+        });
+
+        state.wheel.forEach(w => {
+          if (!w.done) {
+            const wd = getWheelDeadline(w, now);
+            out.push({ tab: 'wheel', hid: 'wheel-' + w.id, src: 'Årshjul', title: w.title, memberId: w.memberId, dateKey: wd.dateKey });
+          }
+        });
+
+        return out
+          .map(x => ({ ...x, cd: getCountdown(x.dateKey) }))
+          .filter(x => x.cd)
+          .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+      }
+
+      // =========================================================
+      // 5. RENDERING AV DE 5 VYERNA
+      // =========================================================
+      function renderOverview() {
+        const now = new Date();
+        const todayStr = dateKey(now);
+        const mon = addDays(getMonday(now), ui.weekOffset * 7);
+        const wk = getISOWeek(mon);
+        const weekDates = Array.from({ length: 7 }, (_, i) => addDays(mon, i));
+        const deadlines = collectDeadlines(ui.incRec);
+        const top3 = deadlines.slice(0, 3);
+
+        return `
+          <div class="page-head">
+            <h1 class="page-title">Översikt <span class="week-badge">v.${wk.week} · ${wk.year}</span></h1>
+            <button class="btn btn-primary" data-action="open-new-choice">+ Nytt</button>
+          </div>
+
+          <section class="card next-card">
+            <div class="next-head">
+              <h2 class="next-title">Näst på tur:</h2>
+              <button class="chip ${ui.incRec ? 'active' : ''}" data-action="toggle-inc-rec">Inkl. återkommande</button>
+            </div>
+            ${top3.length === 0 ? '<div class="empty">Inga kommande deadlines just nu.</div>' : `
+              <div class="next-list">
+                ${top3.map(item => `
+                  <button class="next-row" data-action="jump" data-tab="${item.tab}" data-sub="${item.sub || ''}" data-hid="${esc(item.hid)}" data-subhid="${esc(item.subHid || '')}" data-tid="${esc(item.taskId || '')}">
+                    <div class="next-left">
+                      <div class="next-top">
+                        <span class="pill ${item.isRoutine ? 'pill-src-routine' : 'pill-src'}">${esc(item.src)}</span>
+                        <span class="next-name">${esc(item.title)}</span>
+                        <span class="pill pill-countdown">${esc(item.cd.text)}</span>
+                        ${memberPill(item.memberId)}
+                      </div>
+                      ${item.subtext ? `<div class="next-sub">${esc(item.subtext)}</div>` : ''}
+                    </div>
+                    <span class="next-date">${esc(shortDate(item.dateKey))}</span>
+                  </button>
+                `).join('')}
+              </div>
+            `}
+          </section>
+
+          <section class="card">
+            <div class="cal-head">
+              <strong>Vecka ${wk.week} (${shortDate(dateKey(weekDates[0]))} – ${shortDate(dateKey(weekDates[6]))})</strong>
+              <div class="btn-row">
+                <button class="btn btn-sm btn-secondary" data-action="week-shift" data-delta="-1">← Föregående</button>
+                <button class="btn btn-sm btn-secondary" data-action="week-shift" data-delta="0">Idag</button>
+                <button class="btn btn-sm btn-secondary" data-action="week-shift" data-delta="1">Nästa →</button>
+              </div>
+            </div>
+            <div class="cal-grid">
+              ${weekDates.map((d, idx) => {
+                const dk = dateKey(d);
+                const dayItems = deadlines.filter(x => x.dateKey === dk);
+                return `
+                  <div class="day-col ${dk === todayStr ? 'today' : ''}">
+                    <div class="day-top">
+                      <span class="day-name">${DAYS[idx]} ${d.getDate()}/${d.getMonth() + 1}</span>
+                      <button class="day-add" data-action="open-new-choice" data-date="${dk}" title="Skapa nytt denna dag">+</button>
+                    </div>
+                    ${dayItems.length === 0 ? '<div style="font-size:11px;color:var(--muted);">–</div>' : dayItems.map(it => `
+                      <button class="cal-item ${it.isSub ? 'cal-item-sub' : ''}" data-action="jump" data-tab="${it.tab}" data-sub="${it.sub || ''}" data-hid="${esc(it.hid)}" data-subhid="${esc(it.subHid || '')}" data-tid="${esc(it.taskId || '')}">
+                        <div style="font-weight:600;">${esc(it.title)}</div>
+                        <div style="font-size:11px;color:var(--muted);">${esc(it.calSub || it.src)}</div>
+                      </button>
+                    `).join('')}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        `;
+      }
+
+      function renderTasks() {
+        const todayStr = dateKey(new Date());
+        const isRoutines = ui.taskSub === 'routines';
+        const dormantQ = state.tasks
+          .filter(t => isQuarterlyDormant(t, todayStr))
+          .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+
+        const prioRank = { 'Hög': 0, 'Normal': 1, 'Låg': 2 };
+        function taskSortDate(t) {
+          if (t.dueDate) return t.dueDate;
+          if (Array.isArray(t.checklist) && t.checklist.length) {
+            const ds = t.checklist.filter(c => !c.done && c.dueDate).map(c => c.dueDate).sort();
+            if (ds.length) return ds[0];
+          }
+          return '';
+        }
+
+        const visible = state.tasks.filter(t => {
+          if (isQuarterlyDormant(t, todayStr)) return false;
+          if (!ui.tShowDone && t.done) return false;
+          if (ui.tMember !== 'all' && t.memberId !== ui.tMember) return false;
+          if (ui.tRec === 'routine') return t.isRoutine;
+          if (ui.tRec !== 'all') return !t.isRoutine && t.recurrence === ui.tRec;
+          return true;
+        }).sort((a, b) => {
+          if (a.done !== b.done) return a.done ? 1 : -1;
+          const da = taskSortDate(a), db = taskSortDate(b);
+          if (da && db && da !== db) return da.localeCompare(db);
+          if (da && !db) return -1;
+          if (!da && db) return 1;
+          const pa = prioRank[a.priority] != null ? prioRank[a.priority] : 1;
+          const pb = prioRank[b.priority] != null ? prioRank[b.priority] : 1;
+          if (pa !== pb) return pa - pb;
+          return (a.title || '').localeCompare(b.title || '', 'sv');
+        });
+
+        return `
+          <div class="page-head">
+            <h1 class="page-title">Uppgifter</h1>
+            <div class="btn-row">
+              ${!isRoutines ? `
+                <button class="btn btn-primary" data-action="open-task">+ Ny uppgift</button>
+                <button class="btn btn-secondary" data-action="open-pick-routine">+ Rutin</button>
+              ` : `
+                <button class="btn btn-primary" data-action="open-template">+ Ny rutinmall</button>
+              `}
+            </div>
+          </div>
+
+          <div class="subtabs">
+            <button class="subtab ${!isRoutines ? 'active' : ''}" data-action="task-sub" data-v="tasks">Aktuella</button>
+            <button class="subtab ${isRoutines ? 'active' : ''}" data-action="task-sub" data-v="routines">Rutiner (${state.routineTemplates.length})</button>
+          </div>
+
+          ${!isRoutines ? `
+            <div class="filters">
+              <button class="chip ${ui.tMember === 'all' ? 'active' : ''}" data-action="f-tmember" data-v="all">Alla</button>
+              ${state.members.map(m => `<button class="chip ${ui.tMember === m.id ? 'active' : ''}" data-action="f-tmember" data-v="${esc(m.id)}">${esc(m.name)}</button>`).join('')}
+              <span style="width:6px;"></span>
+              ${[['all','Alla typer'],['none','Engångs'],['weekly','Veckovis'],['monthly','Månadsvis'],['quarterly','Kvartalsvis'],['yearly','Årlig'],['routine','Rutiner']].map(([v,l]) =>
+                `<button class="chip ${ui.tRec === v ? 'active' : ''}" data-action="f-trec" data-v="${v}">${l}</button>`
+              ).join('')}
+              <label class="chip-check"><input type="checkbox" data-action="toggle-tshow" ${ui.tShowDone ? 'checked' : ''} /> Visa klara</label>
+            </div>
+
+            ${visible.length === 0 ? '<div class="card empty">Inga uppgifter matchar filtret.</div>' : visible.map(t => {
+              const hi = ui.highlightId === 'task-' + t.id ? 'highlight' : '';
+              const hasCl = Array.isArray(t.checklist) && t.checklist.length > 0;
+              const isRec = !t.isRoutine && t.recurrence !== 'none';
+              const cd = t.dueDate ? getCountdown(t.dueDate) : null;
+
+              if (t.isRoutine || hasCl) {
+                const st = clStats(t);
+                const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
+                const open = ui.expanded.has(t.id);
+                return `
+                  <div id="item-task-${esc(t.id)}" class="item-card ${t.done ? 'done' : ''} ${hi}">
+                    <div class="item-row">
+                      <button class="chk ${t.done ? 'on' : ''}" data-action="toggle-task" data-id="${esc(t.id)}">${t.done ? '✓' : ''}</button>
+                      <div class="item-body">
+                        <div class="item-title" style="cursor:pointer;" data-action="toggle-expand" data-id="${esc(t.id)}">${esc(t.title)}</div>
+                        ${t.note ? `<div class="item-note">${esc(t.note)}</div>` : ''}
+                        <div class="meta-row">
+                          <span class="pill ${t.isRoutine ? 'pill-src-routine' : 'pill-src'}">${t.isRoutine ? 'Rutin' : 'Checklista'} ${st.done}/${st.total}</span>
+                          ${memberPill(t.memberId)}
+                          ${!t.isRoutine && t.priority !== 'Normal' ? `<span class="pill pill-prio-${esc(t.priority)}">${esc(t.priority)}</span>` : ''}
+                          ${isRec ? `<span class="pill pill-rec">↻ ${esc(REC_LABELS[t.recurrence])}</span>` : ''}
+                          ${t.dueDate ? `<span style="color:${cd && cd.overdue && !t.done ? 'var(--danger)' : 'var(--muted)'};">Deadline: <strong>${esc(shortDate(t.dueDate))}</strong></span>` : ''}
+                          <button class="btn btn-sm btn-secondary" data-action="toggle-expand" data-id="${esc(t.id)}">${open ? '▾ Dölj' : '▸ Checklista'}</button>
+                        </div>
+                        <div class="progress"><div class="progress-bar" style="width:${pct}%"></div></div>
+                      </div>
+                      <button class="btn-icon" data-action="${t.isRoutine ? 'open-edit-routine' : 'open-task'}" data-id="${esc(t.id)}" title="Redigera">✎</button>
+                      <button class="btn-icon danger" data-action="del-task" data-id="${esc(t.id)}" title="Ta bort">✕</button>
+                    </div>
+                    ${open ? `
+                      <div class="sub-list">
+                        ${t.checklist.map(c => {
+                          const subDue = c.offsetDays !== null && t.dueDate ? calcSubDueDate(t.dueDate, c.offsetDays) : (c.dueDate || '');
+                          const subCd = subDue ? getCountdown(subDue) : null;
+                          const subHi = ui.highlightSubId === 'rsub-' + c.id ? 'highlight' : '';
+                          const datePart = subDue ? (subCd && subCd.diff === 0 ? 'Idag' : shortDate(subDue)) : '';
+                          const offPart = c.offsetDays !== null ? offsetLabel(c.offsetDays) : '';
+                          const metaTxt = [datePart, offPart].filter(Boolean).join(' · ');
+                          return `
+                            <div id="item-rsub-${esc(c.id)}" class="sub-row ${c.done ? 'done' : ''} ${subHi}">
+                              <button class="chk ${c.done ? 'on' : ''}" data-action="toggle-rcheck" data-tid="${esc(t.id)}" data-cid="${esc(c.id)}">${c.done ? '✓' : ''}</button>
+                              <span class="sub-txt" style="flex:1;">${esc(c.text)}</span>
+                              ${metaTxt ? `<span class="sub-due" style="${subCd && subCd.overdue && !c.done ? 'color:var(--danger);font-weight:600;' : ''}">${esc(metaTxt)}</span>` : ''}
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }
+
+              return `
+                <div id="item-task-${esc(t.id)}" class="item-card ${t.done ? 'done' : ''} ${hi}">
+                  <div class="item-row">
+                    <button class="chk ${t.done ? 'on' : ''}" data-action="toggle-task" data-id="${esc(t.id)}">${t.done ? '✓' : ''}</button>
+                    <div class="item-body" style="cursor:pointer;" data-action="open-task" data-id="${esc(t.id)}">
+                      <div class="item-title">${esc(t.title)}</div>
+                      ${t.note ? `<div class="item-note">${esc(t.note)}</div>` : ''}
+                      <div class="meta-row">
+                        ${memberPill(t.memberId)}
+                        ${t.priority !== 'Normal' ? `<span class="pill pill-prio-${esc(t.priority)}">${esc(t.priority)}</span>` : ''}
+                        ${isRec ? `<span class="pill pill-rec">↻ ${esc(REC_LABELS[t.recurrence])}</span>` : ''}
+                        ${t.dueDate ? `<span style="color:${cd && cd.overdue && !t.done ? 'var(--danger)' : 'var(--muted)'};">Deadline: <strong>${esc(shortDate(t.dueDate))}</strong></span>` : ''}
+                      </div>
+                    </div>
+                    <button class="btn-icon danger" data-action="del-task" data-id="${esc(t.id)}" title="Ta bort">✕</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+
+            ${dormantQ.length > 0 ? `
+              <div class="upcoming-box">
+                <button class="upcoming-head" data-action="toggle-upcoming-q">
+                  <span>Kommande kvartalsuppgifter (${dormantQ.length})</span>
+                  <span>${ui.showUpcomingQ ? '▲' : '▼'}</span>
+                </button>
+                ${ui.showUpcomingQ ? `
+                  <div class="upcoming-body">
+                    ${dormantQ.map(t => {
+                      const vis = addMonths(t.dueDate, -1);
+                      return `
+                        <div class="upcoming-row">
+                          <div>
+                            <div style="font-weight:600;">${esc(t.title)}</div>
+                            <div class="meta-row" style="margin-top:3px;">
+                              ${memberPill(t.memberId)}
+                              <span>Nästa deadline: <strong>${esc(t.dueDate)}</strong></span>
+                              <span>· Dyker upp <strong>${esc(vis)}</strong></span>
+                            </div>
+                          </div>
+                          <div class="btn-row">
+                            ${t.prevDueDate ? `<button class="btn btn-sm btn-secondary" data-action="undo-quarterly" data-id="${esc(t.id)}">Ångra</button>` : ''}
+                            <button class="btn-icon" data-action="open-task" data-id="${esc(t.id)}" title="Redigera">✎</button>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+          ` : `
+            ${state.routineTemplates.length === 0 ? '<div class="card empty">Inga rutinmallar ännu. Klicka på "+ Ny rutinmall".</div>' : `
+              <div class="grid-2">
+                ${state.routineTemplates.map(rt => `
+                  <div class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+                      <div>
+                        <div style="font-weight:700;font-size:16px;">${esc(rt.name)}</div>
+                        <div class="meta-row" style="margin-top:3px;">
+                          <span>${rt.items.length} punkter</span>
+                          ${memberPill(rt.defaultMemberId)}
+                        </div>
+                      </div>
+                      <div class="btn-row">
+                        <button class="btn btn-sm btn-primary" data-action="open-start-routine" data-id="${esc(rt.id)}">Starta</button>
+                        <button class="btn btn-sm btn-secondary" data-action="open-template" data-id="${esc(rt.id)}">Redigera</button>
+                        <button class="btn-icon danger" data-action="del-template" data-id="${esc(rt.id)}" title="Ta bort">✕</button>
+                      </div>
+                    </div>
+                    <ul style="margin:10px 0 0;padding-left:18px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px;">
+                      ${rt.items.map(i => `
+                        <li>
+                          <span>${esc(i.text)}</span>
+                          ${i.offsetDays !== null ? `<span class="pill pill-offset" style="margin-left:6px;font-size:11px;padding:1px 7px;">${esc(offsetLabel(i.offsetDays))}</span>` : ''}
+                        </li>
+                      `).join('')}
+                    </ul>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          `}
+        `;
+      }
+
+      function renderProjects() {
+        const filtered = state.projects.filter(p =>
+          (ui.pStatus === 'all' || p.status === ui.pStatus) &&
+          (ui.pMember === 'all' || p.memberId === ui.pMember)
+        );
+        return `
+          <div class="page-head">
+            <h1 class="page-title">Projekt</h1>
+            <button class="btn btn-primary" data-action="open-project">+ Nytt projekt</button>
+          </div>
+          <div class="filters">
+            <button class="chip ${ui.pStatus === 'all' ? 'active' : ''}" data-action="f-pstatus" data-v="all">Alla statusar</button>
+            ${STATUSES.map(s => `<button class="chip ${ui.pStatus === s ? 'active' : ''}" data-action="f-pstatus" data-v="${s}">${s}</button>`).join('')}
+            <span style="width:6px;"></span>
+            <button class="chip ${ui.pMember === 'all' ? 'active' : ''}" data-action="f-pmember" data-v="all">Alla</button>
+            ${state.members.map(m => `<button class="chip ${ui.pMember === m.id ? 'active' : ''}" data-action="f-pmember" data-v="${esc(m.id)}">${esc(m.name)}</button>`).join('')}
+          </div>
+          ${filtered.length === 0 ? '<div class="card empty">Inga projekt matchar filtret.</div>' : filtered.map(p => {
+            const done = p.steps.filter(s => s.done).length;
+            const pct = p.steps.length ? Math.round((done / p.steps.length) * 100) : 0;
+            const hi = ui.highlightId === 'proj-' + p.id ? 'highlight' : '';
+            return `
+              <div id="item-proj-${esc(p.id)}" class="card ${hi}">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                  <div>
+                    <div style="font-weight:700;font-size:17px;">${esc(p.title)}</div>
+                    ${p.description ? `<div class="item-note">${esc(p.description)}</div>` : ''}
+                    <div class="meta-row">
+                      <span class="pill pill-src">${esc(p.status)}</span>
+                      ${memberPill(p.memberId)}
+                      ${p.deadline ? `<span>Deadline: <strong>${esc(shortDate(p.deadline))}</strong></span>` : ''}
+                      <span>${done}/${p.steps.length} delmål</span>
+                    </div>
+                  </div>
+                  <div class="btn-row">
+                    <button class="btn-icon" data-action="open-project" data-id="${esc(p.id)}" title="Redigera">✎</button>
+                    <button class="btn-icon danger" data-action="del-project" data-id="${esc(p.id)}" title="Ta bort">✕</button>
+                  </div>
+                </div>
+                <div class="progress"><div class="progress-bar" style="width:${pct}%"></div></div>
+                <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+                  ${p.steps.map(s => `
+                    <div class="sub-row ${s.done ? 'done' : ''}">
+                      <button class="chk ${s.done ? 'on' : ''}" data-action="toggle-step" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}">${s.done ? '✓' : ''}</button>
+                      <span class="sub-txt" style="flex:1;">${esc(s.text)}</span>
+                      <button class="btn-icon danger" data-action="del-step" data-pid="${esc(p.id)}" data-sid="${esc(s.id)}" title="Ta bort">✕</button>
+                    </div>
+                  `).join('')}
+                </div>
+                <form data-form="add-step" data-pid="${esc(p.id)}" style="display:flex;gap:8px;margin-top:10px;">
+                  <input class="input" name="text" placeholder="Lägg till delmål..." required />
+                  <button class="btn btn-sm btn-secondary" type="submit">Lägg till</button>
+                </form>
+              </div>
+            `;
+          }).join('')}
+        `;
+      }
+
+      function renderWheel() {
+        const now = new Date();
+        return `
+          <div class="page-head">
+            <h1 class="page-title">Årshjul</h1>
+            <button class="btn btn-primary" data-action="open-wheel">+ Ny årshjulspost</button>
+          </div>
+          <div class="grid-2">
+            ${MONTHS.map((mName, idx) => {
+              const mNum = idx + 1;
+              const posts = state.wheel.filter(w => w.month === mNum);
+              return `
+                <div class="card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <strong>${mName}</strong>
+                    <button class="btn btn-sm btn-secondary" data-action="open-wheel" data-month="${mNum}">+</button>
+                  </div>
+                  ${posts.length === 0 ? '<div style="font-size:12px;color:var(--muted);">Inga poster</div>' : posts.map(w => {
+                    const wd = getWheelDeadline(w, now);
+                    const hi = ui.highlightId === 'wheel-' + w.id ? 'highlight' : '';
+                    return `
+                      <div id="item-wheel-${esc(w.id)}" class="sub-row ${w.done ? 'done' : ''} ${hi}" style="padding:5px 0;align-items:flex-start;">
+                        <button class="chk ${w.done ? 'on' : ''}" data-action="toggle-wheel" data-id="${esc(w.id)}">${w.done ? '✓' : ''}</button>
+                        <div style="flex:1;cursor:pointer;" data-action="open-wheel" data-id="${esc(w.id)}">
+                          <div class="sub-txt" style="font-weight:500;">${esc(w.title)}</div>
+                          ${w.note ? `<div style="font-size:12px;color:var(--muted);">${esc(w.note)}</div>` : ''}
+                          <div class="meta-row" style="margin-top:2px;">
+                            ${memberPill(w.memberId)}
+                            <span>${esc(shortDate(wd.dateKey))}${wd.auto ? ' · sista i månaden' : ''}</span>
+                          </div>
+                        </div>
+                        <button class="btn-icon danger" data-action="del-wheel" data-id="${esc(w.id)}">✕</button>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function renderSettings() {
+        return `
+          <div class="page-head"><h1 class="page-title">Inställningar</h1></div>
+          <div class="card">
+            <h3 style="margin:0 0 10px;">Familjemedlemmar</h3>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+              ${state.members.length === 0 ? '<span style="color:var(--muted);font-size:13px;">Inga medlemmar tillagda.</span>' : state.members.map(m => `
+                <span class="pill" style="background:${esc(m.color)}1a;color:${esc(m.color)};border-color:${esc(m.color)}44;padding:5px 10px;">
+                  ${esc(m.name)}
+                  <button data-action="del-member" data-id="${esc(m.id)}" style="margin-left:4px;color:inherit;font-weight:700;" title="Ta bort">×</button>
+                </span>
+              `).join('')}
+            </div>
+            <form data-form="add-member" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <input class="input" style="max-width:220px;" name="name" placeholder="Namn..." required />
+              <select class="select" style="width:130px;" name="color">
+                ${COLORS.map((c, i) => `<option value="${c}">Färg ${i + 1}</option>`).join('')}
+              </select>
+              <button class="btn btn-primary" type="submit">Lägg till</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 style="margin:0 0 10px;">Backup &amp; Data</h3>
+            <div class="btn-row">
+              <button class="btn btn-secondary" data-action="export-json">Exportera backup (JSON)</button>
+              <label class="btn btn-secondary" style="cursor:pointer;">
+                Importera backup (JSON)
+                <input type="file" id="import-json" accept="application/json" style="display:none;" />
+              </label>
+              <button class="btn btn-secondary" data-action="load-sample">Återställ exempeldata</button>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:12px;">Familjehubben · Schema v8 · Lokal lagring (${STORAGE_KEY})</div>
+          </div>
+        `;
+      }
+
+      function render() {
+        try {
+          let content = '';
+          if (ui.tab === 'overview') content = renderOverview();
+          else if (ui.tab === 'tasks') content = renderTasks();
+          else if (ui.tab === 'projects') content = renderProjects();
+          else if (ui.tab === 'wheel') content = renderWheel();
+          else content = renderSettings();
+
+          document.getElementById('app').innerHTML = `
+            <div class="shell">
+              <aside class="sidebar">
+                <div class="brand">
+                  <div class="brand-mark">F</div>
+                  <div class="brand-name">Familjehubben</div>
+                </div>
+                <nav class="nav-list">
+                  ${NAV.map(n => `<button class="nav-btn ${ui.tab === n.id ? 'active' : ''}" data-action="tab" data-tab="${n.id}"><span>${n.ico}</span><span>${n.label}</span></button>`).join('')}
+                </nav>
+                <div class="sidebar-foot">Schema v8 · Lokal lagring</div>
+              </aside>
+              <div class="main-wrap">
+                <header class="mob-head">
+                  <div class="brand" style="padding:0;">
+                    <div class="brand-mark" style="width:28px;height:28px;font-size:14px;">F</div>
+                    <div class="brand-name" style="font-size:16px;">Familjehubben</div>
+                  </div>
+                  <span style="font-size:11px;color:var(--muted);">Schema v8</span>
+                </header>
+                <main class="main">${content}</main>
+              </div>
+              <nav class="mob-nav">
+                <div class="mob-nav-inner">
+                  ${NAV.map(n => `<button class="mob-btn ${ui.tab === n.id ? 'active' : ''}" data-action="tab" data-tab="${n.id}"><span style="font-size:16px;">${n.ico}</span><span>${n.label}</span></button>`).join('')}
+                </div>
+              </nav>
+            </div>
+          `;
+        } catch (err) {
+          showFatal(err && err.message ? err.message : err);
+        }
+      }
+
+      // =========================================================
+      // 6. MODALER & MOBILVÄNLIG CHECKLISTA-EDITOR
+      // =========================================================
+      function openModal(title, html) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = html;
+        document.getElementById('modal-bg').classList.add('open');
+      }
+      function closeModal() {
+        document.getElementById('modal-bg').classList.remove('open');
+      }
+
+      function autoSizeEd() {
+        document.querySelectorAll('#cl-ed-list textarea.inp-txt').forEach(ta => {
+          ta.style.height = 'auto';
+          ta.style.height = Math.max(36, ta.scrollHeight) + 'px';
+        });
+      }
+
+      function renderEditorList(showCalc) {
+        const box = document.getElementById('cl-ed-list');
+        if (!box) return;
+        if (ui.edItems.length === 0) {
+          box.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:4px 0;">Inga punkter ännu. Lägg till en nedan.</div>';
+          return;
+        }
+        box.innerHTML = ui.edItems.map((it, idx) => {
+          const calcDue = showCalc && ui.edMainDue && it.offsetDays !== null ? calcSubDueDate(ui.edMainDue, it.offsetDays) : '';
+          return `
+            <div class="cl-ed-row">
+              <div class="cl-ed-top">
+                ${ui.edShowDone ? `<button type="button" class="chk ${it.done ? 'on' : ''}" data-action="ed-toggle" data-idx="${idx}">${it.done ? '✓' : ''}</button>` : ''}
+                <textarea class="input inp-txt" rows="1" data-ed-idx="${idx}" placeholder="Punkt...">${esc(it.text)}</textarea>
+              </div>
+              <div class="cl-ed-meta">
+                <label class="cl-ed-off-wrap">
+                  <span>Dagar före:</span>
+                  <input class="input inp-off" type="number" min="0" data-ed-off="${idx}" value="${it.offsetDays !== null ? it.offsetDays : ''}" placeholder="–" />
+                  ${showCalc ? `<span class="cl-ed-calc" data-ed-calc="${idx}">${calcDue ? '→ ' + esc(shortDate(calcDue)) : ''}</span>` : ''}
+                </label>
+                <div class="cl-ed-acts">
+                  <button type="button" class="btn-icon" data-action="ed-move" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled style="opacity:.35;"' : ''}>↑</button>
+                  <button type="button" class="btn-icon" data-action="ed-move" data-idx="${idx}" data-dir="1" ${idx === ui.edItems.length - 1 ? 'disabled style="opacity:.35;"' : ''}>↓</button>
+                  <button type="button" class="btn-icon danger" data-action="ed-del" data-idx="${idx}">×</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        autoSizeEd();
+        requestAnimationFrame(autoSizeEd);
+      }
+
+      function refreshEditorCalcs() {
+        ui.edItems.forEach((it, idx) => {
+          const span = document.querySelector('[data-ed-calc="' + idx + '"]');
+          if (!span) return;
+          const calcDue = ui.edMainDue && it.offsetDays !== null ? calcSubDueDate(ui.edMainDue, it.offsetDays) : '';
+          span.textContent = calcDue ? '→ ' + shortDate(calcDue) : '';
+        });
+      }
+
+      function editorBlockHtml(showCalc, label) {
+        return `
+          <div class="f-group" style="margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px;flex-wrap:wrap;">
+              <label class="f-label" style="margin:0;">${label}</label>
+              <button type="button" class="btn btn-sm btn-secondary" data-action="ed-toggle-bulk">Klistra in flera rader</button>
+            </div>
+            <div class="help-box">Lämna <strong>Dagar före</strong> tomt för ingen egen deadline, 0 = samma dag, 3 = 3 dagar före huvuddeadline.</div>
+            <div id="cl-ed-bulk-wrap" style="display:none;margin-bottom:8px;">
+              <textarea class="textarea" id="cl-ed-bulk" rows="3" placeholder="En punkt per rad..."></textarea>
+              <button type="button" class="btn btn-sm btn-secondary" data-action="ed-apply-bulk" style="margin-top:4px;">Lägg till rader</button>
+            </div>
+            <div id="cl-ed-list" class="cl-ed" data-calc="${showCalc ? '1' : '0'}"></div>
+            <div class="cl-ed-add">
+              <input class="input inp-txt" id="cl-ed-new" type="text" placeholder="Lägg till punkt..." />
+              <input class="input inp-off" id="cl-ed-new-off" type="number" min="0" placeholder="Dagar" />
+              <button type="button" class="btn btn-sm btn-secondary" data-action="ed-add">+</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function openNewChoice(prefillDate) {
+        const d = prefillDate || '';
+        openModal('Vad vill du skapa?', `
+          <div class="choice-grid">
+            <button class="choice-card" data-action="open-task" data-date="${esc(d)}">
+              <div class="choice-title">Ny uppgift</div>
+              <div class="choice-sub">Engångs, återkommande eller med checklista</div>
+            </button>
+            <button class="choice-card" data-action="open-project" data-date="${esc(d)}">
+              <div class="choice-title">Nytt projekt</div>
+              <div class="choice-sub">Större mål med delmål och deadline</div>
+            </button>
+            <button class="choice-card" data-action="open-wheel" data-date="${esc(d)}">
+              <div class="choice-title">Ny årshjulspost</div>
+              <div class="choice-sub">Årsplanering med månad eller exakt datum</div>
+            </button>
+          </div>
+        `);
+      }
+
+      function openTaskModal(id, prefillDate) {
+        const t = id ? state.tasks.find(x => x.id === id) : null;
+        const rec = t ? t.recurrence : 'none';
+        const prio = t ? t.priority : 'Normal';
+        const due = t ? (t.dueDate || '') : (prefillDate || '');
+        const showDue = rec === 'none' || rec === 'quarterly';
+
+        ui.edShowDone = Boolean(t);
+        ui.edMainDue = due;
+        ui.edItems = t && Array.isArray(t.checklist)
+          ? t.checklist.map(c => ({ id: c.id || uid('rc'), text: c.text || '', done: Boolean(c.done), offsetDays: parseOffset(c.offsetDays) }))
+          : [];
+
+        openModal(t ? 'Redigera uppgift' : 'Ny uppgift', `
+          <form data-form="save-task" data-id="${esc(id || '')}">
+            <div class="f-group">
+              <label class="f-label">Titel</label>
+              <input class="input" name="title" required value="${esc(t ? t.title : '')}" placeholder="Vad behöver göras?" />
+            </div>
+            <div class="f-group">
+              <label class="f-label">Anteckning</label>
+              <textarea class="textarea" name="note" rows="2">${esc(t ? t.note : '')}</textarea>
+            </div>
+            <div class="f-row">
+              <div class="f-group">
+                <label class="f-label">Ansvarig</label>
+                <select class="select" name="memberId">${memberOpts(t ? t.memberId : 'all')}</select>
+              </div>
+              <div class="f-group">
+                <label class="f-label">Prioritet</label>
+                <select class="select" name="priority">
+                  ${['Låg','Normal','Hög'].map(p => `<option value="${p}" ${prio === p ? 'selected' : ''}>${p}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="f-row">
+              <div class="f-group">
+                <label class="f-label">Upprepning</label>
+                <select class="select" name="recurrence" id="m-rec-sel">
+                  ${Object.entries(REC_LABELS).map(([k,v]) => `<option value="${k}" ${rec === k ? 'selected' : ''}>${v}</option>`).join('')}
+                </select>
+              </div>
+              <div class="f-group" id="m-due-wrap" style="${showDue ? '' : 'display:none;'}">
+                <label class="f-label">Deadline (valfritt)</label>
+                <input class="input" id="routine-main-due" name="dueDate" type="date" value="${esc(due)}" />
+              </div>
+            </div>
+            <div id="m-q-help" class="help-box" style="${rec === 'quarterly' ? '' : 'display:none;'}">
+              <strong>Kvartalsvis:</strong> Med deadline blir uppgiften synlig 1 månad före och flyttas fram +3 månader vid avbockning.
+            </div>
+
+            ${editorBlockHtml(true, 'Checklista (valfritt)')}
+            <label class="check-opt">
+              <input type="checkbox" name="saveAsTemplate" />
+              <span>Spara även checklista som ny rutinmall</span>
+            </label>
+
+            <div class="modal-foot">
+              ${t ? `<button type="button" class="btn btn-danger" data-action="del-task" data-id="${esc(t.id)}">Ta bort</button>` : '<div></div>'}
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary" data-action="close-modal">Avbryt</button>
+                <button type="submit" class="btn btn-primary">Spara</button>
+              </div>
+            </div>
+          </form>
+        `);
+        renderEditorList(true);
+      }
+
+      function openPickRoutineModal(prefillDate) {
+        const d = prefillDate || '';
+        openModal('Välj rutin', `
+          <div class="choice-grid">
+            ${state.routineTemplates.map(rt => `
+              <button class="choice-card" data-action="open-start-routine" data-id="${esc(rt.id)}" data-date="${esc(d)}">
+                <div class="choice-title">${esc(rt.name)}</div>
+                <div class="choice-sub">${rt.items.length} punkter</div>
+              </button>
+            `).join('')}
+            <button class="choice-card" style="border-style:dashed;" data-action="goto-new-template">
+              <div class="choice-title">+ Skapa ny rutin</div>
+              <div class="choice-sub">Öppnar fliken Rutiner för att skapa en ny mall</div>
+            </button>
+          </div>
+        `);
+      }
+
+      function openStartRoutineModal(tplId, prefillDate) {
+        const rt = state.routineTemplates.find(x => x.id === tplId);
+        if (!rt) return;
+        const due = prefillDate || '';
+        ui.edShowDone = false;
+        ui.edMainDue = due;
+        ui.edItems = rt.items.map(it => ({ id: uid('rc'), text: it.text, done: false, offsetDays: parseOffset(it.offsetDays) }));
+
+        openModal('Starta rutin', `
+          <form data-form="start-routine" data-tid="${esc(rt.id)}">
+            <div class="f-group">
+              <label class="f-label">Namn (lägg gärna till t.ex. månad)</label>
+              <input class="input" id="start-routine-title" name="title" required value="${esc(rt.name + ' ')}" />
+            </div>
+            <div class="f-row">
+              <div class="f-group">
+                <label class="f-label">Deadline</label>
+                <input class="input" id="routine-main-due" name="dueDate" type="date" value="${esc(due)}" />
+              </div>
+              <div class="f-group">
+                <label class="f-label">Ansvarig</label>
+                <select class="select" name="memberId">${memberOpts(rt.defaultMemberId)}</select>
+              </div>
+            </div>
+            ${editorBlockHtml(true, 'Checklista för detta tillfälle')}
+            <div class="modal-foot">
+              <div></div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary" data-action="close-modal">Avbryt</button>
+                <button type="submit" class="btn btn-primary">Starta rutin</button>
+              </div>
+            </div>
+          </form>
+        `);
+        renderEditorList(true);
+        const inp = document.getElementById('start-routine-title');
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      }
+
+      function openEditRoutineModal(id) {
+        const t = state.tasks.find(x => x.id === id && x.isRoutine);
+        if (!t) return;
+        const tpl = t.templateId ? state.routineTemplates.find(x => x.id === t.templateId) : null;
+        ui.edShowDone = true;
+        ui.edMainDue = t.dueDate || '';
+        ui.edItems = (t.checklist || []).map(c => ({ id: c.id || uid('rc'), text: c.text || '', done: Boolean(c.done), offsetDays: parseOffset(c.offsetDays) }));
+
+        openModal('Redigera rutin', `
+          <form data-form="save-routine" data-id="${esc(t.id)}">
+            <div class="f-group">
+              <label class="f-label">Namn</label>
+              <input class="input" name="title" required value="${esc(t.title)}" />
+            </div>
+            <div class="f-row">
+              <div class="f-group">
+                <label class="f-label">Deadline</label>
+                <input class="input" id="routine-main-due" name="dueDate" type="date" value="${esc(t.dueDate || '')}" />
+              </div>
+              <div class="f-group">
+                <label class="f-label">Ansvarig</label>
+                <select class="select" name="memberId">${memberOpts(t.memberId)}</select>
+              </div>
+            </div>
+            <div class="f-group">
+              <label class="f-label">Anteckning</label>
+              <textarea class="textarea" name="note" rows="2">${esc(t.note || '')}</textarea>
+            </div>
+            ${tpl ? `
+              <div class="tpl-box">
+                <span style="font-size:13px;">Kopplad mall: <strong>${esc(tpl.name)}</strong></span>
+                <button type="button" class="btn btn-sm btn-secondary" data-action="open-template" data-id="${esc(tpl.id)}">Redigera mall: ${esc(tpl.name)}</button>
+              </div>
+            ` : ''}
+            ${editorBlockHtml(true, 'Checklista & Dagar före')}
+            ${tpl ? `
+              <label class="check-opt">
+                <input type="checkbox" name="updateTemplate" />
+                <span>Uppdatera även rutinmallen med denna checklista</span>
+              </label>
+            ` : `
+              <label class="check-opt">
+                <input type="checkbox" name="saveAsTemplate" />
+                <span>Spara denna checklista som ny rutinmall</span>
+              </label>
+            `}
+            <div class="modal-foot">
+              <button type="button" class="btn btn-danger" data-action="del-task" data-id="${esc(t.id)}">Ta bort</button>
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary" data-action="close-modal">Avbryt</button>
+                <button type="submit" class="btn btn-primary">Spara</button>
+              </div>
+            </div>
+          </form>
+        `);
+        renderEditorList(true);
+      }
+
+      function openTemplateModal(id) {
+        const rt = id ? state.routineTemplates.find(x => x.id === id) : null;
+        const activeCount = rt ? state.tasks.filter(t => t.isRoutine && !t.done && t.templateId === rt.id).length : 0;
+        ui.edShowDone = false;
+        ui.edMainDue = '';
+        ui.edItems = rt ? rt.items.map(it => ({ id: it.id || uid('ri'), text: it.text, done: false, offsetDays: parseOffset(it.offsetDays) })) : [];
+
+        openModal(rt ? 'Redigera rutinmall' : 'Ny rutinmall', `
+          <form data-form="save-template" data-id="${esc(id || '')}">
+            <div class="f-row">
+              <div class="f-group">
+                <label class="f-label">Mallnamn</label>
+                <input class="input" name="name" required value="${esc(rt ? rt.name : '')}" placeholder="T.ex. Lämna sommarhuset" />
+              </div>
+              <div class="f-group">
+                <label class="f-label">Standardansvarig</label>
+                <select class="select" name="defaultMemberId">${memberOpts(rt ? rt.defaultMemberId : 'all')}</select>
+              </div>
+            </div>
+            ${editorBlockHtml(false, 'Checklista & Dagar före')}
+            ${activeCount > 0 ? `
+              <label class="check-opt">
+                <input type="checkbox" name="syncActive" />
+                <span>Synka även checklista till aktiva rutiner (bevarar avbockade)</span>
+              </label>
+            ` : ''}
+            <div class="modal-foot">
+              <div></div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary" data-action="close-modal">Avbryt</button>
+                <button type="submit" class="btn btn-primary">Spara mall</button>
+              </div>
+            </div>
+          </form>
+        `);
+        renderEditorList(false);
+      }
+
+      function openProjectModal(id, prefillDate) {
+        const p = id ? state.projects.find(x => x.id === id) : null;
+        openModal(p ? 'Redigera projekt' : 'Nytt projekt', `
+          <form data-form="save-project" data-id="${esc(id || '')}">
+            <div class="f-group">
+              <label class="f-label">Titel</label>
+              <input class="input" name="title" required value="${esc(p ? p.title : '')}" />
+            </div>
+            <div class="f-group">
+              <label class="f-label">Beskrivning</label>
+              <textarea class="textarea" name="description">${esc(p ? p.description : '')}</textarea>
+            </div>
+            <div class="f-row">
+              <div class="f-group">
+                <label class="f-label">Status</label>
+                <select class="select" name="status">${STATUSES.map(s => `<option value="${s}" ${(p ? p.status : 'Pågår') === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+              </div>
+              <div class="f-group">
+                <label class="f-label">Deadline</label>
+                <input class="input" name="deadline" type="date" value="${esc(p ? p.deadline : (prefillDate || ''))}" />
+              </div>
+            </div>
+            <div class="f-group">
+              <label class="f-label">Ansvarig</label>
+              <select class="select" name="memberId">${memberOpts(p ? p.memberId : 'all')}</select>
+            </div>
+            <div class="modal-foot">
+              <div></div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary" data-action="close-modal">Avbryt</button>
+                <button type="submit" class="btn btn-primary">Spara</button>
+              </div>
+            </div>
+          </form>
+        `);
+      }
+
+      function openWheelModal(id, prefillMonth, prefillDate) {
+        const w = id ? state.wheel.find(x => x.id === id) : null;
+        const parsed = prefillDate ? parseDate(prefillDate) : null;
+        const mSel = w ? w.month : (Number(prefillMonth) || (parsed ? parsed.getMonth() + 1 : (new Date().getMonth() + 1)));
+        openModal(w ? 'Redigera årshjulspost' : 'Ny årshjulspost', `
+          <form data-form="save-wheel" data-id="${esc(id || '')}">
+            <div class="f-group">
+              <label class="f-label">Titel</label>
+              <input class="input" name="title" required value="${esc(w ? w.title : '')}" />
+            </div>
+            <div class="f-row">
+              <div class="f-group">
+                <label class="f-label">Månad</label>
+                <select class="select" name="month">${MONTHS.map((m, i) => `<option value="${i + 1}" ${mSel === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select>
+              </div>
+              <div class="f-group">
+                <label class="f-label">Exakt datum (valfritt)</label>
+                <input class="input" name="date" type="date" value="${esc(w ? w.date : (prefillDate || ''))}" />
+              </div>
+            </div>
+            <div class="help-box">Lämnar du datum tomt sätts deadline automatiskt till sista dagen i vald månad.</div>
+            <div class="f-group">
+              <label class="f-label">Ansvarig</label>
+              <select class="select" name="memberId">${memberOpts(w ? w.memberId : 'all')}</select>
+            </div>
+            <div class="f-group">
+              <label class="f-label">Anteckning</label>
+              <textarea class="textarea" name="note" rows="2">${esc(w ? w.note : '')}</textarea>
+            </div>
+            <div class="modal-foot">
+              <div></div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary" data-action="close-modal">Avbryt</button>
+                <button type="submit" class="btn btn-primary">Spara</button>
+              </div>
+            </div>
+          </form>
+        `);
+      }
+
+      // =========================================================
+      // 7. EVENT-DELEGERING
+      // =========================================================
+      function edShowCalc() {
+        const box = document.getElementById('cl-ed-list');
+        return Boolean(box && box.dataset.calc === '1');
+      }
+      function addEditorItem() {
+        const inp = document.getElementById('cl-ed-new');
+        const offInp = document.getElementById('cl-ed-new-off');
+        const txt = inp ? inp.value.trim() : '';
+        if (!txt) return;
+        ui.edItems.push({ id: uid('rc'), text: txt, done: false, offsetDays: parseOffset(offInp ? offInp.value : '') });
+        inp.value = '';
+        if (offInp) offInp.value = '';
+        renderEditorList(edShowCalc());
+        inp.focus();
+      }
+
+      document.addEventListener('click', (e) => {
+        if (e.target.id === 'modal-bg') { closeModal(); return; }
+        const el = e.target.closest('[data-action]');
+        if (!el) return;
+        const a = el.dataset.action;
+
+        if (a === 'close-modal') { closeModal(); return; }
+        if (a === 'tab') { ui.tab = el.dataset.tab; ui.highlightId = ''; ui.highlightSubId = ''; render(); return; }
+        if (a === 'jump') {
+          ui.tab = el.dataset.tab;
+          if (el.dataset.sub && ui.tab === 'tasks') ui.taskSub = el.dataset.sub;
+          if (el.dataset.tid) ui.expanded.add(el.dataset.tid);
+          ui.highlightId = el.dataset.hid || '';
+          ui.highlightSubId = el.dataset.subhid || '';
+          render();
+          const target = document.getElementById('item-' + (ui.highlightSubId || ui.highlightId));
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(() => { ui.highlightId = ''; ui.highlightSubId = ''; render(); }, 2400);
+          return;
+        }
+        if (a === 'toggle-inc-rec') { ui.incRec = !ui.incRec; render(); return; }
+        if (a === 'week-shift') { const d = Number(el.dataset.delta); ui.weekOffset = d === 0 ? 0 : ui.weekOffset + d; render(); return; }
+        if (a === 'open-new-choice') { openNewChoice(el.dataset.date); return; }
+
+        if (a === 'task-sub') { ui.taskSub = el.dataset.v; render(); return; }
+        if (a === 'f-tmember') { ui.tMember = el.dataset.v; render(); return; }
+        if (a === 'f-trec') { ui.tRec = el.dataset.v; render(); return; }
+        if (a === 'toggle-upcoming-q') { ui.showUpcomingQ = !ui.showUpcomingQ; render(); return; }
+        if (a === 'open-task') { openTaskModal(el.dataset.id, el.dataset.date); return; }
+        if (a === 'open-edit-routine') { openEditRoutineModal(el.dataset.id); return; }
+        if (a === 'open-pick-routine') { openPickRoutineModal(el.dataset.date); return; }
+        if (a === 'open-start-routine') { openStartRoutineModal(el.dataset.id, el.dataset.date); return; }
+        if (a === 'goto-new-template') { closeModal(); ui.tab = 'tasks'; ui.taskSub = 'routines'; render(); openTemplateModal(); return; }
+        if (a === 'open-template') { openTemplateModal(el.dataset.id); return; }
+        if (a === 'del-template') { state.routineTemplates = state.routineTemplates.filter(x => x.id !== el.dataset.id); save('Rutinmall borttagen'); return; }
+        if (a === 'toggle-expand') { const id = el.dataset.id; if (ui.expanded.has(id)) ui.expanded.delete(id); else ui.expanded.add(id); render(); return; }
+
+        if (a === 'ed-add') { addEditorItem(); return; }
+        if (a === 'ed-toggle') { const i = Number(el.dataset.idx); if (ui.edItems[i]) { ui.edItems[i].done = !ui.edItems[i].done; renderEditorList(edShowCalc()); } return; }
+        if (a === 'ed-move') {
+          const i = Number(el.dataset.idx), j = i + Number(el.dataset.dir);
+          if (j >= 0 && j < ui.edItems.length) { const tmp = ui.edItems[i]; ui.edItems[i] = ui.edItems[j]; ui.edItems[j] = tmp; renderEditorList(edShowCalc()); }
+          return;
+        }
+        if (a === 'ed-del') { ui.edItems.splice(Number(el.dataset.idx), 1); renderEditorList(edShowCalc()); return; }
+        if (a === 'ed-toggle-bulk') { const w = document.getElementById('cl-ed-bulk-wrap'); if (w) w.style.display = w.style.display === 'none' ? '' : 'none'; return; }
+        if (a === 'ed-apply-bulk') {
+          const ta = document.getElementById('cl-ed-bulk');
+          if (ta) {
+            ta.value.split('\n').map(s => s.trim()).filter(Boolean).forEach(text => ui.edItems.push({ id: uid('rc'), text, done: false, offsetDays: null }));
+            ta.value = '';
+            const w = document.getElementById('cl-ed-bulk-wrap');
+            if (w) w.style.display = 'none';
+            renderEditorList(edShowCalc());
+          }
+          return;
+        }
+
+        if (a === 'toggle-task') {
+          const t = state.tasks.find(x => x.id === el.dataset.id);
+          if (!t) return;
+          if (!t.isRoutine && t.recurrence === 'quarterly' && t.dueDate && !t.done) {
+            const nextDue = addMonths(t.dueDate, 3);
+            const reappear = addMonths(nextDue, -1);
+            t.prevDueDate = t.dueDate; t.dueDate = nextDue; t.done = false;
+            if (Array.isArray(t.checklist)) t.checklist.forEach(c => { c.done = false; c.dueDate = calcSubDueDate(nextDue, parseOffset(c.offsetDays)); });
+            save('Klar! Nästa deadline ' + nextDue + ' (synlig ' + reappear + ')');
+            return;
+          }
+          t.done = !t.done;
+          if (Array.isArray(t.checklist) && t.checklist.length) t.checklist.forEach(c => { c.done = t.done; });
+          if (!t.isRoutine) t.completedPeriodKey = t.done ? getPeriodKey(t.recurrence) : null;
+          save(); return;
+        }
+        if (a === 'undo-quarterly') {
+          const t = state.tasks.find(x => x.id === el.dataset.id);
+          if (t && t.prevDueDate) {
+            t.dueDate = t.prevDueDate; t.prevDueDate = null; t.done = false;
+            if (Array.isArray(t.checklist)) t.checklist.forEach(c => { c.dueDate = calcSubDueDate(t.dueDate, parseOffset(c.offsetDays)); });
+            save('Kvartalsuppgift återställd');
+          }
+          return;
+        }
+        if (a === 'toggle-rcheck') {
+          const t = state.tasks.find(x => x.id === el.dataset.tid);
+          const c = t && t.checklist.find(x => x.id === el.dataset.cid);
+          if (!c) return;
+          c.done = !c.done;
+          const allDone = t.checklist.length > 0 && t.checklist.every(x => x.done);
+          if (!t.isRoutine && t.recurrence === 'quarterly' && t.dueDate && allDone) {
+            const nextDue = addMonths(t.dueDate, 3);
+            const reappear = addMonths(nextDue, -1);
+            t.prevDueDate = t.dueDate; t.dueDate = nextDue; t.done = false;
+            t.checklist.forEach(it => { it.done = false; it.dueDate = calcSubDueDate(nextDue, parseOffset(it.offsetDays)); });
+            save('Alla punkter klara! Nästa deadline ' + nextDue + ' (synlig ' + reappear + ')');
+            return;
+          }
+          t.done = allDone;
+          if (!t.isRoutine) t.completedPeriodKey = t.done ? getPeriodKey(t.recurrence) : null;
+          save(); return;
+        }
+        if (a === 'del-task') { state.tasks = state.tasks.filter(x => x.id !== el.dataset.id); closeModal(); save('Borttagen'); return; }
+
+        if (a === 'f-pstatus') { ui.pStatus = el.dataset.v; render(); return; }
+        if (a === 'f-pmember') { ui.pMember = el.dataset.v; render(); return; }
+        if (a === 'open-project') { openProjectModal(el.dataset.id, el.dataset.date); return; }
+        if (a === 'del-project') { state.projects = state.projects.filter(x => x.id !== el.dataset.id); save('Projekt borttaget'); return; }
+        if (a === 'toggle-step') {
+          const p = state.projects.find(x => x.id === el.dataset.pid);
+          const s = p && p.steps.find(x => x.id === el.dataset.sid);
+          if (s) { s.done = !s.done; save(); }
+          return;
+        }
+        if (a === 'del-step') {
+          const p = state.projects.find(x => x.id === el.dataset.pid);
+          if (p) { p.steps = p.steps.filter(x => x.id !== el.dataset.sid); save(); }
+          return;
+        }
+
+        if (a === 'open-wheel') { openWheelModal(el.dataset.id, el.dataset.month, el.dataset.date); return; }
+        if (a === 'toggle-wheel') { const w = state.wheel.find(x => x.id === el.dataset.id); if (w) { w.done = !w.done; save(); } return; }
+        if (a === 'del-wheel') { state.wheel = state.wheel.filter(x => x.id !== el.dataset.id); save('Årshjulspost borttagen'); return; }
+
+        if (a === 'del-member') { state.members = state.members.filter(x => x.id !== el.dataset.id); save('Medlem borttagen'); return; }
+        if (a === 'export-json') {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url; link.download = 'familjehubben-v8-' + dateKey(new Date()) + '.json';
+          link.click(); URL.revokeObjectURL(url);
+          toast('Backup exporterad'); return;
+        }
+        if (a === 'load-sample') { state = createSampleData(); save('Exempeldata laddad'); return; }
+      });
+
+      document.addEventListener('input', (e) => {
+        const t = e.target;
+        if (!t) return;
+        if (t.id === 'routine-main-due') { ui.edMainDue = t.value; refreshEditorCalcs(); return; }
+        if (t.dataset && t.dataset.edIdx != null) {
+          const i = Number(t.dataset.edIdx);
+          if (ui.edItems[i]) ui.edItems[i].text = t.value;
+          if (t.tagName === 'TEXTAREA') { t.style.height = 'auto'; t.style.height = Math.max(36, t.scrollHeight) + 'px'; }
+          return;
+        }
+        if (t.dataset && t.dataset.edOff != null) {
+          const i = Number(t.dataset.edOff);
+          if (ui.edItems[i]) { ui.edItems[i].offsetDays = parseOffset(t.value); refreshEditorCalcs(); }
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        const t = e.target;
+        if (!t) return;
+        if (t.id === 'routine-main-due') { ui.edMainDue = t.value; refreshEditorCalcs(); return; }
+        if (t.dataset && t.dataset.action === 'toggle-tshow') { ui.tShowDone = t.checked; render(); return; }
+        if (t.id === 'm-rec-sel') {
+          const v = t.value;
+          const dw = document.getElementById('m-due-wrap');
+          const qh = document.getElementById('m-q-help');
+          if (dw) dw.style.display = (v === 'none' || v === 'quarterly') ? '' : 'none';
+          if (qh) qh.style.display = v === 'quarterly' ? '' : 'none';
+          return;
+        }
+        if (t.id === 'import-json' && t.files && t.files[0]) {
+          const r = new FileReader();
+          r.onload = () => {
+            try { state = normalize(JSON.parse(r.result)); save('Backup importerad'); }
+            catch (_) { toast('Ogiltig JSON-fil'); }
+          };
+          r.readAsText(t.files[0]);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && e.target && (e.target.id === 'cl-ed-new' || e.target.id === 'cl-ed-new-off')) {
+          e.preventDefault(); addEditorItem();
+        } else if (e.key === 'Enter' && e.target && e.target.dataset && e.target.dataset.edIdx != null) {
+          e.preventDefault(); e.target.blur();
+        }
+      });
+
+      document.addEventListener('submit', (e) => {
+        const f = e.target.closest('[data-form]');
+        if (!f) return;
+        e.preventDefault();
+        const fd = new FormData(f);
+        const type = f.dataset.form;
+
+        if (type === 'save-task') {
+          const ex = f.dataset.id ? state.tasks.find(x => x.id === f.dataset.id) : null;
+          const rec = String(fd.get('recurrence') || 'none');
+          const due = (rec === 'none' || rec === 'quarterly') ? String(fd.get('dueDate') || '') : '';
+          const cleanCl = ui.edItems.map(it => {
+            const off = parseOffset(it.offsetDays);
+            return { id: it.id || uid('rc'), text: String(it.text || '').trim(), done: Boolean(it.done), offsetDays: off, dueDate: calcSubDueDate(due, off) };
+          }).filter(it => it.text);
+          const allDone = cleanCl.length > 0 ? cleanCl.every(c => c.done) : (ex ? ex.done : false);
+          const title = String(fd.get('title') || '').trim();
+          const memberId = String(fd.get('memberId') || 'all');
+          const obj = {
+            id: ex ? ex.id : uid('t'), title, note: String(fd.get('note') || '').trim(),
+            memberId, priority: String(fd.get('priority') || 'Normal'), recurrence: rec, dueDate: due,
+            done: allDone,
+            completedPeriodKey: allDone ? (ex && ex.completedPeriodKey ? ex.completedPeriodKey : getPeriodKey(rec)) : null,
+            prevDueDate: (ex && due === ex.dueDate) ? ex.prevDueDate : null,
+            isRoutine: false, templateId: null, checklist: cleanCl
+          };
+          if (ex) Object.assign(ex, obj); else state.tasks.unshift(obj);
+          if (cleanCl.length > 0 && !ex) ui.expanded.add(obj.id);
+          let msg = ex ? 'Uppgift sparad' : 'Uppgift skapad';
+          if (fd.get('saveAsTemplate') && cleanCl.length > 0) {
+            state.routineTemplates.push({ id: uid('rt'), name: title, defaultMemberId: memberId, items: cleanCl.map(c => ({ id: uid('ri'), text: c.text, offsetDays: c.offsetDays })) });
+            msg += ' & sparad som rutinmall';
+          }
+          closeModal(); save(msg);
+        } else if (type === 'start-routine') {
+          const due = String(fd.get('dueDate') || '');
+          const clean = ui.edItems.map(it => {
+            const off = parseOffset(it.offsetDays);
+            return { id: uid('rc'), text: String(it.text || '').trim(), done: false, offsetDays: off, dueDate: calcSubDueDate(due, off) };
+          }).filter(it => it.text);
+          const task = {
+            id: uid('t'), title: String(fd.get('title') || '').trim(), note: '',
+            memberId: String(fd.get('memberId') || 'all'), priority: 'Normal', recurrence: 'none', dueDate: due,
+            done: false, completedPeriodKey: null, prevDueDate: null, isRoutine: true, templateId: f.dataset.tid || null, checklist: clean
+          };
+          state.tasks.unshift(task);
+          ui.expanded.add(task.id);
+          ui.tab = 'tasks'; ui.taskSub = 'tasks';
+          closeModal(); save('Rutin startad');
+        } else if (type === 'save-routine') {
+          const t = state.tasks.find(x => x.id === f.dataset.id && x.isRoutine);
+          if (!t) return;
+          const due = String(fd.get('dueDate') || '');
+          const clean = ui.edItems.map(it => {
+            const off = parseOffset(it.offsetDays);
+            return { id: it.id || uid('rc'), text: String(it.text || '').trim(), done: Boolean(it.done), offsetDays: off, dueDate: calcSubDueDate(due, off) };
+          }).filter(it => it.text);
+          t.title = String(fd.get('title') || '').trim();
+          t.dueDate = due;
+          t.memberId = String(fd.get('memberId') || 'all');
+          t.note = String(fd.get('note') || '').trim();
+          t.checklist = clean;
+          t.done = clean.length > 0 && clean.every(c => c.done);
+          let msg = 'Rutin sparad';
+          if (fd.get('updateTemplate') && t.templateId) {
+            const tpl = state.routineTemplates.find(x => x.id === t.templateId);
+            if (tpl) { tpl.items = clean.map(c => ({ id: uid('ri'), text: c.text, offsetDays: c.offsetDays })); msg = 'Rutin & mall uppdaterade'; }
+          } else if (fd.get('saveAsTemplate')) {
+            const nt = { id: uid('rt'), name: t.title, defaultMemberId: t.memberId, items: clean.map(c => ({ id: uid('ri'), text: c.text, offsetDays: c.offsetDays })) };
+            state.routineTemplates.push(nt); t.templateId = nt.id; msg = 'Rutin sparad & ny mall skapad';
+          }
+          closeModal(); save(msg);
+        } else if (type === 'save-template') {
+          const ex = f.dataset.id ? state.routineTemplates.find(x => x.id === f.dataset.id) : null;
+          const items = ui.edItems.map(it => ({ id: it.id || uid('ri'), text: String(it.text || '').trim(), offsetDays: parseOffset(it.offsetDays) })).filter(it => it.text);
+          const obj = { id: ex ? ex.id : uid('rt'), name: String(fd.get('name') || '').trim(), defaultMemberId: String(fd.get('defaultMemberId') || 'all'), items };
+          if (ex) Object.assign(ex, obj); else state.routineTemplates.push(obj);
+          let msg = ex ? 'Rutinmall uppdaterad' : 'Rutinmall skapad';
+          if (ex && fd.get('syncActive')) {
+            let synced = 0;
+            state.tasks.forEach(t => {
+              if (t.isRoutine && !t.done && t.templateId === ex.id) {
+                const doneSet = new Set(t.checklist.filter(c => c.done).map(c => c.text.trim().toLowerCase()));
+                t.checklist = items.map(it => ({ id: uid('rc'), text: it.text, done: doneSet.has(it.text.trim().toLowerCase()), offsetDays: it.offsetDays, dueDate: calcSubDueDate(t.dueDate, it.offsetDays) }));
+                t.done = t.checklist.length > 0 && t.checklist.every(c => c.done);
+                synced++;
+              }
+            });
+            if (synced > 0) msg = 'Mall uppdaterad & synkad till ' + synced + ' aktiv(a) rutin(er)';
+          }
+          closeModal(); save(msg);
+        } else if (type === 'save-project') {
+          const ex = f.dataset.id ? state.projects.find(x => x.id === f.dataset.id) : null;
+          const obj = {
+            id: ex ? ex.id : uid('p'), title: String(fd.get('title') || '').trim(), description: String(fd.get('description') || '').trim(),
+            status: String(fd.get('status') || 'Pågår'), deadline: String(fd.get('deadline') || ''), memberId: String(fd.get('memberId') || 'all'),
+            steps: ex ? ex.steps : []
+          };
+          if (ex) Object.assign(ex, obj); else state.projects.unshift(obj);
+          closeModal(); save(ex ? 'Projekt sparat' : 'Projekt skapat');
+        } else if (type === 'add-step') {
+          const p = state.projects.find(x => x.id === f.dataset.pid);
+          const text = String(fd.get('text') || '').trim();
+          if (p && text) { p.steps.push({ id: uid('s'), text, done: false }); save(); }
+        } else if (type === 'save-wheel') {
+          const ex = f.dataset.id ? state.wheel.find(x => x.id === f.dataset.id) : null;
+          const obj = {
+            id: ex ? ex.id : uid('w'), title: String(fd.get('title') || '').trim(), month: Number(fd.get('month')) || 1,
+            date: String(fd.get('date') || ''), memberId: String(fd.get('memberId') || 'all'), note: String(fd.get('note') || '').trim(),
+            done: ex ? ex.done : false
+          };
+          if (ex) Object.assign(ex, obj); else state.wheel.push(obj);
+          closeModal(); save(ex ? 'Årshjulspost sparad' : 'Årshjulspost skapad');
+        } else if (type === 'add-member') {
+          const name = String(fd.get('name') || '').trim();
+          if (name) { state.members.push({ id: uid('m'), name, color: String(fd.get('color') || COLORS[0]) }); save('Familjemedlem tillagd'); }
+        }
+      });
+
+      // =========================================================
+      // 8. INITIERING
+      // =========================================================
+      try {
+        checkResets(false);
+        render();
+        setInterval(() => checkResets(true), 10000);
+      } catch (err) {
+        showFatal(err && err.message ? err.message : err);
+      }
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
