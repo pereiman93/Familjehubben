@@ -1,0 +1,264 @@
+name: Familjehubben Pushnotiser
+
+on:
+schedule:
+# 07:00 och 08:00 UTC motsvarar 09:00 svensk tid (sommar- respektive vintertid)
+- cron: '0 7,8 * * *'
+# Söndag 18:00 och 19:00 UTC motsvarar 20:00 svensk tid (sommar- respektive vintertid)
+- cron: '0 18,19 * * 0'
+workflow_dispatch:
+inputs:
+mode:
+description: 'Vilken notis ska testas?'
+required: true
+default: 'test'
+type: choice
+options:
+- test
+- daily
+- weekly
+- auto
+
+jobs:
+send-reminders:
+runs-on: ubuntu-latest
+steps:
+- name: Setup Node.js
+uses: actions/setup-node@v4
+with:
+node-version: '20'
+
+  - name: Installera firebase-admin
+    run: npm install --no-save firebase-admin
+
+  - name: Kolla deadlines & skicka pushnotis
+    env:
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      RUN_MODE: ${{ github.event.inputs.mode || 'auto' }}
+    run: |
+      node << 'EOF'
+      const admin = require('firebase-admin');
+
+      const rawSa = process.env.FIREBASE_SERVICE_ACCOUNT;
+      if (!rawSa) {
+        console.error('Saknar FIREBASE_SERVICE_ACCOUNT secret i GitHub.');
+        process.exit(1);
+      }
+
+      admin.initializeApp({
+        credential: admin.credential.cert(JSON.parse(rawSa))
+      });
+
+      const db = admin.firestore();
+      const APP_URL = 'https://pereiman93.github.io/Familjehubben/';
+      const MONTHS_SHORT = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+      const DAYS_SHORT = ['Sön','Mån','Tis','Ons','Tor','Fre','Lör'];
+
+      // Hämta aktuell svensk tid (hanterar sommar-/vintertid automatiskt)
+      function getStockholmNow() {
+        const now = new Date();
+        const fmt = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Europe/Stockholm',
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', weekday: 'short', hour12: false
+        });
+        const parts = Object.fromEntries(fmt.formatToParts(now).map(p => [p.type, p.value]));
+        const year = Number(parts.year);
+        const month = Number(parts.month);
+        const day = Number(parts.day);
+        const hour = Number(parts.hour) % 24;
+        return {
+          year, month, day, hour,
+          weekday: parts.weekday,
+          todayStr: `${parts.year}-${parts.month}-${parts.day}`,
+          todayDate: new Date(year, month - 1, day)
+        };
+      }
+
+      function pad2(n) { return String(n).padStart(2, '0'); }
+      function dateKey(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+      function parseDate(str) {
+        if (!str || typeof str !== 'string') return null;
+        const p = str.split('-').map(Number);
+        if (p.length !== 3 || p.some(isNaN)) return null;
+        return new Date(p[0], p[1] - 1, p[2]);
+      }
+      function addDays(d, n) {
+        const r = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        r.setDate(r.getDate() + n);
+        return r;
+      }
+      function addMonths(dk, m) {
+        const d = parseDate(dk);
+        if (!d) return '';
+        const day = d.getDate();
+        const t = new Date(d.getFullYear(), d.getMonth() + m, 1);
+        const last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+        t.setDate(Math.min(day, last));
+        return dateKey(t);
+      }
+      function calcSubDueDate(mainDue, off) {
+        if (!mainDue || off === null || off === undefined) return '';
+        const d = parseDate(mainDue);
+        return d ? dateKey(addDays(d, -Number(off))) : '';
+      }
+      function shortDateWithDay(dk) {
+        const d = parseDate(dk);
+        if (!d) return dk;
+        return `${DAYS_SHORT[d.getDay()]} ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`;
+      }
+      function getWheelDeadline(w, nowObj) {
+        if (w.date) return w.date;
+        let yr = nowObj.year;
+        let last = new Date(yr, Number(w.month), 0);
+        if (dateKey(last) < nowObj.todayStr) last = new Date(yr + 1, Number(w.month), 0);
+        return dateKey(last);
+      }
+
+      function collectEvents(data, nowObj) {
+        const events = [];
+        const tasks = Array.isArray(data.tasks) ? data.tasks : [];
+        const projects = Array.isArray(data.projects) ? data.projects : [];
+        const wheel = Array.isArray(data.wheel) ? data.wheel : [];
+
+        for (const t of tasks) {
+          if (t.done) continue;
+          if (!t.isRoutine && t.recurrence === 'quarterly' && t.dueDate) {
+            const vis = addMonths(t.dueDate, -1);
+            if (vis && nowObj.todayStr < vis) continue;
+          }
+          if (t.isRoutine) {
+            for (const c of (t.checklist || [])) {
+              if (c.done) continue;
+              const sd = (c.offsetDays !== null && c.offsetDays !== undefined && t.dueDate)
+                ? calcSubDueDate(t.dueDate, c.offsetDays)
+                : (c.dueDate || '');
+              if (sd) events.push({ dateKey: sd, title: c.text });
+            }
+            if (t.dueDate) events.push({ dateKey: t.dueDate, title: t.title });
+          } else if (t.dueDate) {
+            events.push({ dateKey: t.dueDate, title: t.title });
+          }
+        }
+
+        for (const p of projects) {
+          if (p.status === 'Klar') continue;
+          if (p.deadline) events.push({ dateKey: p.deadline, title: p.title });
+          for (const s of (p.steps || [])) {
+            if (!s.done && s.dueDate) events.push({ dateKey: s.dueDate, title: `${s.text} (${p.title})` });
+          }
+        }
+
+        for (const w of wheel) {
+          if (w.done) continue;
+          events.push({ dateKey: getWheelDeadline(w, nowObj), title: w.title });
+        }
+
+        events.sort((a, b) => a.dateKey.localeCompare(b.dateKey) || a.title.localeCompare(b.title, 'sv'));
+        return events;
+      }
+
+      async function main() {
+        const nowObj = getStockholmNow();
+        let mode = process.env.RUN_MODE || 'auto';
+
+        if (mode === 'auto') {
+          if (nowObj.hour === 9) {
+            mode = 'daily';
+          } else if (nowObj.weekday === 'Sun' && nowObj.hour === 20) {
+            mode = 'weekly';
+          } else {
+            console.log(`Hoppar över körning – svensk tid är ${nowObj.weekday} kl ${nowObj.hour}:xx.`);
+            return;
+          }
+        }
+
+        const tokSnap = await db.doc('familjehubben/pushTokens').get();
+        const tokMap = (tokSnap.exists && tokSnap.data() && tokSnap.data().tokens) || {};
+        const entries = Object.entries(tokMap).filter(([, v]) => v && v.token);
+        if (entries.length === 0) {
+          console.log('Inga registrerade enheter i familjehubben/pushTokens ännu.');
+          return;
+        }
+
+        let title = '';
+        let body = '';
+        let tag = 'familjehubben-' + mode;
+
+        if (mode === 'test') {
+          title = 'Familjehubben – Testnotis';
+          body = 'Pushnotiserna funkar! Du får pling kl. 09:00 vid deadline idag och söndagar kl. 20:00.';
+        } else {
+          const dataSnap = await db.doc('familjehubben/shared').get();
+          if (!dataSnap.exists) {
+            console.log('Hittade ingen data i familjehubben/shared.');
+            return;
+          }
+          const events = collectEvents(dataSnap.data(), nowObj);
+
+          if (mode === 'daily') {
+            const dueNow = events.filter(e => e.dateKey <= nowObj.todayStr);
+            if (dueNow.length === 0) {
+              console.log('Inga deadlines idag eller försenat – skickar ingen notis.');
+              return;
+            }
+            const todayCount = dueNow.filter(e => e.dateKey === nowObj.todayStr).length;
+            const overdueCount = dueNow.length - todayCount;
+            title = todayCount > 0
+              ? `Familjehubben – ${todayCount} deadline idag` + (overdueCount > 0 ? ` (+${overdueCount} sen)` : '')
+              : `Familjehubben – ${overdueCount} försenad${overdueCount > 1 ? 'e' : ''}`;
+            const lines = dueNow.slice(0, 4).map(e => (e.dateKey < nowObj.todayStr ? 'Försenat: ' : 'Idag: ') + e.title);
+            if (dueNow.length > 4) lines.push(`+ ${dueNow.length - 4} till`);
+            body = lines.join(' · ');
+          } else if (mode === 'weekly') {
+            const limitStr = dateKey(addDays(nowObj.todayDate, 7));
+            const upcoming = events.filter(e => e.dateKey <= limitStr);
+            if (upcoming.length === 0) {
+              console.log('Inga deadlines kommande 7 dygn – skickar ingen söndagsnotis.');
+              return;
+            }
+            title = `Familjehubben – Kommande 7 dygn (${upcoming.length})`;
+            const lines = upcoming.slice(0, 5).map(e => {
+              const prefix = e.dateKey < nowObj.todayStr ? 'Försenat' : shortDateWithDay(e.dateKey);
+              return `${prefix}: ${e.title}`;
+            });
+            if (upcoming.length > 5) lines.push(`+ ${upcoming.length - 5} till`);
+            body = lines.join('\n');
+          }
+        }
+
+        const tokens = entries.map(([, v]) => v.token);
+        const res = await admin.messaging().sendEachForMulticast({
+          tokens,
+          notification: { title, body },
+          webpush: {
+            notification: { title, body, tag },
+            fcmOptions: { link: APP_URL }
+          },
+          data: { title, body, tag, url: APP_URL }
+        });
+
+        console.log(`Skickat (${mode}): ${res.successCount} lyckades, ${res.failureCount} misslyckades.`);
+
+        // Rensa ogiltiga/gamla tokens automatiskt
+        const cleanup = {};
+        res.responses.forEach((r, idx) => {
+          if (!r.success && r.error) {
+            const code = r.error.code || '';
+            if (code === 'messaging/registration-token-not-registered' || code === 'messaging/invalid-registration-token') {
+              const key = entries[idx][0];
+              cleanup[`tokens.${key}`] = admin.firestore.FieldValue.delete();
+            }
+          }
+        });
+        if (Object.keys(cleanup).length > 0) {
+          await db.doc('familjehubben/pushTokens').update(cleanup);
+          console.log('Rensade', Object.keys(cleanup).length, 'gammal/ogiltig token.');
+        }
+      }
+
+      main().catch((err) => {
+        console.error(err);
+        process.exit(1);
+      });
+      EOF
