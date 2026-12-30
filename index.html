@@ -1983,8 +1983,10 @@
                 Importera backup (JSON)
                 <input type="file" id="import-json-inp" accept=".json,application/json" style="display:none;" />
               </label>
+              <button class="btn btn-secondary" data-action="force-refresh">Rensa cache &amp; uppdatera</button>
               <button class="btn btn-danger" data-action="reset-sample">Återställ exempeldata</button>
             </div>
+            <p style="margin:12px 0 0;font-size:12px;color:var(--muted);">Version: v2.1 (Checklista &amp; Pushnotiser)</p>
           </div>
         `;
       }
@@ -2948,6 +2950,18 @@
         if (act === 'push-enable') { enablePushNotifications(); return; }
         if (act === 'push-disable') { disablePushNotifications(); return; }
         if (act === 'export-json') { exportBackup(); return; }
+        if (act === 'force-refresh') {
+          toast('Rensar cache och laddar om…');
+          const tasks = [];
+          if ('caches' in window) {
+            tasks.push(caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))).catch(() => {}));
+          }
+          if ('serviceWorker' in navigator) {
+            tasks.push(navigator.serviceWorker.getRegistrations().then(regs => Promise.all(regs.map(r => r.update().catch(() => {})))).catch(() => {}));
+          }
+          Promise.all(tasks).finally(() => location.reload());
+          return;
+        }
         if (act === 'reset-sample') {
           openConfirmModal('Återställ exempeldata', 'Detta ersätter all nuvarande data med exempeldata. Vill du fortsätta?', 'Återställ', () => {
             state = createSampleData();
@@ -3378,7 +3392,9 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+          .then((reg) => { reg.update().catch(() => {}); })
+          .catch(() => {});
       });
     }
   </script>
