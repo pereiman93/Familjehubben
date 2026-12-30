@@ -54,7 +54,6 @@ node-version: '20'
       const MONTHS_SHORT = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
       const DAYS_SHORT = ['Sön','Mån','Tis','Ons','Tor','Fre','Lör'];
 
-      // Hämta aktuell svensk tid (hanterar sommar-/vintertid automatiskt)
       function getStockholmNow() {
         const now = new Date();
         const fmt = new Intl.DateTimeFormat('en-GB', {
@@ -183,7 +182,7 @@ node-version: '20'
 
         let title = '';
         let body = '';
-        let tag = 'familjehubben-' + mode;
+        const tag = 'familjehubben-' + mode;
 
         if (mode === 'test') {
           title = 'Familjehubben – Testnotis';
@@ -240,7 +239,6 @@ node-version: '20'
 
         console.log(`Skickat (${mode}): ${res.successCount} lyckades, ${res.failureCount} misslyckades.`);
 
-        // Rensa ogiltiga/gamla tokens automatiskt
         const cleanup = {};
         res.responses.forEach((r, idx) => {
           if (!r.success && r.error) {
