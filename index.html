@@ -395,6 +395,24 @@
       background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger);
     }
     .empty { text-align: center; padding: 24px 14px; color: var(--muted); font-size: 14px; }
+
+    /* Molnsynk-indikator */
+    .sync-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+      border-radius: var(--r-full); font-size: 12px; font-weight: 600;
+      background: var(--subtle); color: var(--ink); border: 1px solid var(--border);
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .sync-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--muted); }
+    .sync-dot.ok { background: #16a34a; }
+    .sync-dot.busy { background: #d97706; }
+    .sync-dot.err { background: var(--danger); }
+    .cloud-err {
+      margin-top: 10px; padding: 10px 12px; border-radius: var(--r-sm);
+      background: var(--danger-bg); border: 1px solid var(--danger-border);
+      color: var(--danger); font-size: 13px;
+    }
   </style>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#2B5343">
@@ -422,6 +440,14 @@
       // 1. GLOBAL FELHANTERING & KONSTANTER
       // =========================================================
       const STORAGE_KEY = 'familjehubben_data';
+      const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyBVPn_ywlaVFEZYbSfR8Mzzv6bFqqAwK94",
+        authDomain: "familjehubben-55c45.firebaseapp.com",
+        projectId: "familjehubben-55c45",
+        storageBucket: "familjehubben-55c45.firebasestorage.app",
+        messagingSenderId: "785082032551",
+        appId: "1:785082032551:web:21ca728ee19280f291d682"
+      };
       const MONTHS = ['Januari','Februari','Mars','April','Maj','Juni','Juli','Augusti','September','Oktober','November','December'];
       const MONTHS_SHORT = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
       const DAYS = ['Mån','Tis','Ons','Tor','Fre','Lör','Sön'];
@@ -740,6 +766,189 @@
         edMainDue: ''
       };
 
+      // =========================================================
+      // 3B. MOLNSYNK (FIREBASE AUTH + FIRESTORE REALTID)
+      // =========================================================
+      const cloud = {
+        sdk: null,
+        auth: null,
+        db: null,
+        user: null,
+        unsub: null,
+        status: 'loading', // 'loading' | 'signed-out' | 'connecting' | 'synced' | 'saving' | 'error' | 'offline'
+        error: '',
+        lastSync: '',
+        hasRemote: false,
+        clientId: uid('cli')
+      };
+
+      function getCleanStatePayload() {
+        return JSON.parse(JSON.stringify({
+          ...state,
+          _updatedAt: Date.now(),
+          _updatedBy: cloud.user ? (cloud.user.email || '') : '',
+          _clientId: cloud.clientId
+        }));
+      }
+
+      async function pushToCloud(silent) {
+        if (!cloud.user || !cloud.db || !cloud.sdk) return;
+        try {
+          cloud.status = 'saving';
+          cloud.error = '';
+          const ref = cloud.sdk.doc(cloud.db, 'familjehubben', 'shared');
+          await cloud.sdk.setDoc(ref, getCleanStatePayload());
+          cloud.status = 'synced';
+          cloud.hasRemote = true;
+          cloud.lastSync = new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
+          render();
+        } catch (err) {
+          const code = err && err.code ? err.code : '';
+          cloud.status = 'error';
+          cloud.error = code === 'permission-denied'
+            ? 'Åtkomst nekad. Kontrollera att ' + (cloud.user.email || 'din e-post') + ' står med i Firestore-reglerna.'
+            : 'Kunde inte spara i molnet: ' + (err && err.message ? err.message : String(err));
+          if (!silent) toast('Synkfel – kolla Inställningar');
+          render();
+        }
+      }
+
+      function attachCloudListener() {
+        if (cloud.unsub) { cloud.unsub(); cloud.unsub = null; }
+        if (!cloud.user || !cloud.db || !cloud.sdk) return;
+        cloud.status = 'connecting';
+        cloud.error = '';
+        render();
+
+        const ref = cloud.sdk.doc(cloud.db, 'familjehubben', 'shared');
+        cloud.unsub = cloud.sdk.onSnapshot(ref, (snap) => {
+          if (snap.exists()) {
+            cloud.hasRemote = true;
+            const data = snap.data();
+            // Hoppa över om vi själva precis skickade denna ändring
+            if (!snap.metadata.hasPendingWrites && data._clientId !== cloud.clientId) {
+              state = normalize(data);
+              writeStorage(state);
+            }
+            cloud.status = 'synced';
+            cloud.error = '';
+            cloud.lastSync = new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
+            render();
+          } else {
+            // Första gången någonsin – skicka upp nuvarande lokala data till molnet
+            pushToCloud(true).then(() => {
+              if (cloud.status === 'synced') toast('Molnsynk igång! Din nuvarande data har sparats i molnet.');
+            });
+          }
+        }, (err) => {
+          const code = err && err.code ? err.code : '';
+          cloud.status = 'error';
+          cloud.error = code === 'permission-denied'
+            ? 'Åtkomst nekad för ' + (cloud.user.email || 'ditt konto') + '. Kontrollera att din Gmail-adress (med små bokstäver) finns i Firestore Rules.'
+            : 'Synkfel: ' + (err && err.message ? err.message : String(err));
+          render();
+        });
+      }
+
+      async function initCloudSync() {
+        try {
+          const [appMod, authMod, fsMod] = await Promise.all([
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+          ]);
+          const app = appMod.initializeApp(FIREBASE_CONFIG);
+          cloud.auth = authMod.getAuth(app);
+          cloud.db = fsMod.getFirestore(app);
+          cloud.sdk = {
+            GoogleAuthProvider: authMod.GoogleAuthProvider,
+            signInWithPopup: authMod.signInWithPopup,
+            signInWithRedirect: authMod.signInWithRedirect,
+            getRedirectResult: authMod.getRedirectResult,
+            signOut: authMod.signOut,
+            doc: fsMod.doc,
+            setDoc: fsMod.setDoc,
+            onSnapshot: fsMod.onSnapshot
+          };
+
+          authMod.getRedirectResult(cloud.auth).catch(() => {});
+
+          authMod.onAuthStateChanged(cloud.auth, (user) => {
+            cloud.user = user || null;
+            if (user) {
+              attachCloudListener();
+            } else {
+              if (cloud.unsub) { cloud.unsub(); cloud.unsub = null; }
+              cloud.status = 'signed-out';
+              cloud.error = '';
+              render();
+            }
+          });
+        } catch (err) {
+          cloud.status = 'offline';
+          cloud.error = '';
+          render();
+        }
+      }
+
+      async function cloudLogin() {
+        if (!cloud.auth || !cloud.sdk) {
+          toast('Molnsynk laddar eller saknar internetuppkoppling');
+          return;
+        }
+        try {
+          const provider = new cloud.sdk.GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: 'select_account' });
+          await cloud.sdk.signInWithPopup(cloud.auth, provider);
+          toast('Inloggad!');
+        } catch (err) {
+          const code = err && err.code ? err.code : '';
+          if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+            try {
+              const provider = new cloud.sdk.GoogleAuthProvider();
+              await cloud.sdk.signInWithRedirect(cloud.auth, provider);
+              return;
+            } catch (_) {}
+          }
+          if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+            cloud.status = 'error';
+            cloud.error = 'Kunde inte logga in: ' + (err && err.message ? err.message : String(err));
+            toast('Inloggning misslyckades');
+            render();
+          }
+        }
+      }
+
+      async function cloudLogout() {
+        if (!cloud.auth || !cloud.sdk) return;
+        try {
+          if (cloud.unsub) { cloud.unsub(); cloud.unsub = null; }
+          await cloud.sdk.signOut(cloud.auth);
+          toast('Utloggad – lokal kopia behålls på enheten');
+        } catch (_) {
+          toast('Kunde inte logga ut');
+        }
+      }
+
+      function renderSyncIndicator() {
+        if (cloud.status === 'synced') {
+          return '<button class="sync-btn" data-action="tab" data-tab="settings" title="Synkad med molnet"><span class="sync-dot ok"></span><span>Synkad</span></button>';
+        }
+        if (cloud.status === 'saving' || cloud.status === 'connecting') {
+          return '<button class="sync-btn" data-action="tab" data-tab="settings"><span class="sync-dot busy"></span><span>Synkar…</span></button>';
+        }
+        if (cloud.status === 'error') {
+          return '<button class="sync-btn" data-action="tab" data-tab="settings"><span class="sync-dot err"></span><span>Synkfel</span></button>';
+        }
+        if (cloud.status === 'offline') {
+          return '<span class="sync-btn" style="cursor:default;"><span class="sync-dot"></span><span>Offline</span></span>';
+        }
+        if (cloud.status === 'loading') {
+          return '<span class="sync-btn" style="cursor:default;"><span class="sync-dot busy"></span><span>Laddar…</span></span>';
+        }
+        return '<button class="sync-btn" data-action="cloud-login"><span class="sync-dot"></span><span>Logga in</span></button>';
+      }
+
       let toastTimer = null;
       function toast(msg) {
         if (!msg) return;
@@ -755,6 +964,9 @@
         writeStorage(state);
         if (msg) toast(msg);
         render();
+        if (cloud.user && cloud.db) {
+          pushToCloud(true);
+        }
       }
 
       // =========================================================
@@ -1400,8 +1612,41 @@
       }
 
       function renderSettings() {
+        const cloudStatusText = cloud.status === 'synced'
+          ? 'Synkad i realtid' + (cloud.lastSync ? ' (senast ' + cloud.lastSync + ')' : '')
+          : cloud.status === 'saving' || cloud.status === 'connecting'
+            ? 'Synkar med molnet…'
+            : cloud.status === 'error'
+              ? 'Synkfel'
+              : cloud.status === 'offline'
+                ? 'Offline (lokal lagring)'
+                : 'Ej inloggad (lokal lagring)';
+
         return `
           <div class="page-head"><h1 class="page-title">Inställningar</h1></div>
+
+          <div class="card">
+            <h3 style="margin:0 0 8px;">Molnsynk (mobil &amp; dator)</h3>
+            ${cloud.user ? `
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+                <div>
+                  <div style="font-weight:600;">Inloggad som ${esc(cloud.user.email || cloud.user.displayName || 'Google-konto')}</div>
+                  <div style="font-size:13px;color:var(--muted);margin-top:2px;">Status: <strong>${esc(cloudStatusText)}</strong></div>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-sm btn-secondary" data-action="cloud-force-push">Skicka till molnet nu</button>
+                  <button class="btn btn-sm btn-secondary" data-action="cloud-logout">Logga ut</button>
+                </div>
+              </div>
+            ` : `
+              <p style="margin:0 0 12px;font-size:14px;color:var(--muted);">
+                Logga in med ditt godkända Google-konto för att synka uppgifter, projekt, rutiner och årshjul i realtid mellan mobil, dator och familj.
+              </p>
+              <button class="btn btn-primary" data-action="cloud-login">Logga in med Google</button>
+            `}
+            ${cloud.error ? `<div class="cloud-err">${esc(cloud.error)}</div>` : ''}
+          </div>
+
           <div class="card">
             <h3 style="margin:0 0 10px;">Familjemedlemmar</h3>
             <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
@@ -1431,7 +1676,7 @@
               </label>
               <button class="btn btn-secondary" data-action="load-sample">Återställ exempeldata</button>
             </div>
-            <div style="font-size:12px;color:var(--muted);margin-top:12px;">Familjehubben · Schema v8 · Lokal lagring (${STORAGE_KEY})</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:12px;">Familjehubben · Schema v8 · ${esc(cloudStatusText)}</div>
           </div>
         `;
       }
@@ -1456,7 +1701,10 @@
                 <nav class="nav-list">
                   ${NAV.map(n => `<button class="nav-btn ${ui.tab === n.id ? 'active' : ''}" data-action="tab" data-tab="${n.id}"><span>${n.ico}</span><span>${n.label}</span></button>`).join('')}
                 </nav>
-                <div class="sidebar-foot">Schema v8 · Lokal lagring</div>
+                <div class="sidebar-foot" style="display:flex;flex-direction:column;gap:8px;">
+                  <div>${renderSyncIndicator()}</div>
+                  <div>Schema v8 · ${cloud.user ? 'Molnsynk' : 'Lokal lagring'}</div>
+                </div>
               </aside>
               <div class="main-wrap">
                 <header class="mob-head">
@@ -1464,7 +1712,7 @@
                     <div class="brand-mark" style="width:28px;height:28px;font-size:14px;">F</div>
                     <div class="brand-name" style="font-size:16px;">Familjehubben</div>
                   </div>
-                  <span style="font-size:11px;color:var(--muted);">Schema v8</span>
+                  ${renderSyncIndicator()}
                 </header>
                 <main class="main">${content}</main>
               </div>
@@ -2199,6 +2447,9 @@
           if (a === 'del-wheel') { state.wheel = state.wheel.filter(x => x.id !== el.dataset.id); save('Årshjulspost borttagen'); return; }
 
           if (a === 'del-member') { state.members = state.members.filter(x => x.id !== el.dataset.id); save('Medlem borttagen'); return; }
+          if (a === 'cloud-login') { cloudLogin(); return; }
+          if (a === 'cloud-logout') { cloudLogout(); return; }
+          if (a === 'cloud-force-push') { pushToCloud(false).then(() => { if (cloud.status === 'synced') toast('Skickat till molnet'); }); return; }
           if (a === 'export-json') {
             const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -2456,6 +2707,7 @@
       try {
         checkResets(false);
         render();
+        initCloudSync();
         setInterval(() => checkResets(true), 10000);
       } catch (err) {
         showFatal(err && err.message ? err.message : err);
